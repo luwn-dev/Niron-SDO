@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* Experimental closed pure source -> compact ELF (x86-64 target only). No hosted runtime or dynamic storage. */
+/* Experimental closed pure source -> compact ELF (x86-64 and AArch64 targets). No hosted runtime or dynamic storage. */
 .intel_syntax noprefix
 .text
 image:
@@ -18,6 +18,8 @@ entry:
     mov rax,[rsp+16]
     movzx r14d,byte ptr [rax]
     cmp r14d,'x'
+    je setup
+    cmp r14d,'a'
     jne invalid
 setup:
     cmp byte ptr [rax+1],0
@@ -91,11 +93,21 @@ finish_expression:
     call skip
     cmp rsi,r15
     jne invalid
+    cmp r14b,'a'
+    je arm_output
     lea rsi,[rip+output_image]
     mov rdi,r12
     mov ecx,output_end-output_image
     rep movsb
     mov [r12+output_value-output_image],rbx
+    jmp output_ready
+arm_output:
+    lea rsi,[rip+arm_image]
+    mov rdi,r12
+    mov ecx,arm_end-arm_image
+    rep movsb
+    mov [r12+arm_value-arm_image],rbx
+output_ready:
     mov rbx,rdi
     mov rsi,r12
 write_more:
@@ -239,4 +251,18 @@ output_value: .quad 0
 mov eax,60
 syscall
 output_end:
+arm_image:
+.byte 0x7f,0x45,0x4c,0x46,2,1,1,0
+.zero 8
+.short 2,183
+.long 1
+.quad 0x400000+arm_entry-arm_image,64,0
+.long 0
+.short 64,56,1,0,0,0
+.long 1,5
+.quad 0,0x400000,0x400000,arm_end-arm_image,arm_end-arm_image,4096
+arm_entry:
+.long 0x58000080,0xd2800ba8,0xd4000001,0xd503201f
+arm_value: .quad 0
+arm_end:
 end:
