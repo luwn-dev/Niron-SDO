@@ -22,6 +22,14 @@ Niron SDO is a research language architecture (1D–8D → 0D) and experimental 
 
 [Architecture and dimensional model](ARCHITECTURE.md).
 
+## Target: provably bounded concurrency
+
+**Memory is a type. Timeouts are causal. Leaks don't compile.**
+
+Planned: BOLT (bounded concurrency), BITE (memory and causal-step budgets), WOOF (ownership evidence), MEoW (independent executable verification), RUNE (causal replay), PURR (developer/AI assistance), PALC (linear channel protocols), RIFT (live ownership handover), Quill (documentation). These are goals of the verified bounded profile, not current compiler guarantees. Static proof metadata remains erased at runtime; external effects and actual buffers have explicit contracts.
+
+[Roadmap and acceptance gates](docs/DEVELOPMENT_ROADMAP.md) · [Complete working baseline (Russian)](docs/NIRON_DEVELOPMENT_BASELINE.ru.md). Priority: reproducible self-hosting, then a surface typechecker and runnable verified demonstration.
+
 ## Current tools
 
 | Component | Available functionality |
