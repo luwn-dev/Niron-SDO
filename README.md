@@ -108,3 +108,7 @@ Niron is the language; SDO is its ownership model; Genesis, Crystal and NiCE are
 ### Language profile
 
 The new [native NIR2 subset](frontend/typed_v2/README.md) supports `let`/`var`, `%`, `<<` and `>>` with checked operand domains, retaining NIR1. [Language design](docs/LANGUAGE_PROFILE.md) separates SDO invariants from seed limitations and style. General typed Result and bounded concurrency remain planned.
+
+### Native security and future architecture
+
+The project aims for native, reproducible compilation without a mandatory external backend, with independently checkable proof stages and bounded causal resources. See [future design](docs/FUTURE_DESIGN.md). Production ASLR-compatible output and defense in depth are [planned security policy](docs/SECURITY_PROFILES.md), not current seed guarantees. The optional NUC bundle is deferred.

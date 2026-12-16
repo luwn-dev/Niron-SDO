@@ -14,3 +14,7 @@ Native host Linux x86-64. [D1](../crystal/direct_reg/README.md) lowers checked c
 The trusted machine boundary may use addresses; safe IR must not expose raw pointers. Current image budgets do not establish full application memory budgets. General verified multi-function Core IR, cross-section symbol resolution, PE binder, PIE/ASLR, unwind/debug information and Windows ARM64 are pending. Architecture and proof obligations: [manifest](../ARCHITECTURE.md), [index erasure](INDEX_ERASURE.md), [development rules](../AGENTS.md). Additional targets (ARM32/Thumb, macOS, RISC-V, bare metal) are research directions, not implemented platform claims.
 
 ABI references: [Microsoft PE](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format), [Windows x64](https://learn.microsoft.com/en-us/cpp/build/x64-calling-convention), [Windows ARM64](https://learn.microsoft.com/en-us/cpp/build/arm64-windows-abi-conventions), [Arm ABI](https://github.com/ARM-software/abi-aa).
+
+## Planned secure native layout
+
+The current fixed-base canonical images remain unchanged. Production userland is planned to use PIE/ASLR-compatible PE, with explicit target layout in Machine IR, PC-relative address generation where applicable, checked relocations, W^X and independent image verification. Fixed layout is a justified opt-in for seed/embedded/RT. See [security profiles](SECURITY_PROFILES.md#3-crystalbackend-migration-plan) and [future design](FUTURE_DESIGN.md). No claim that these targets have already been implemented.

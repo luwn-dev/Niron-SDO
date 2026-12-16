@@ -88,3 +88,7 @@ Source → lexer/parser → HIR → Spatial IR (1–3D) → Causal Ownership IR 
 ## Semantic laws versus surface syntax
 
 See [Language profile](docs/LANGUAGE_PROFILE.md) for the distinction between SDO invariants, current seed limitations and stylistic decisions. NIR2 admits `let`/`var`, unsigned `%` and bounded `<<`/`>>`; the independent lowering checker rejects invalid operands before emitting code. This is a new wire profile, not a change to NIR1. Typed error return remains distinct from implicit abrupt termination.
+
+## Native security and verified compilation
+
+SDO safety properties must be proved under stated assumptions; they complement and do not replace platform hardening. The intended normal userland output is ASLR-compatible ELF PIE or relocatable PE with NX/W^X and supported control-flow protections. Fixed-base images remain explicit justified seed/embedded/RT profiles; existing bootstrap contracts are preserved until separately validated replacements exist. Build reproducibility is independent of load addresses. Independent proof checking and signatures serve distinct purposes. See [security profiles](docs/SECURITY_PROFILES.md) and [future architecture](docs/FUTURE_DESIGN.md) for proof composition, capabilities, causal scheduling, bounded nondeterminism, native Machine IR, FFI and optional NUC.

@@ -2693,3 +2693,147 @@ niron herald  ./...             # docs
 No-Heap — ограниченная память, а не запрет имён контейнеров; безопасная исключительная мутабельность и ограниченная диспетчеризация совместимы с SDO. Один u64 — ограничение seed, не закон. Structured async допустим в принципе при причинных и ресурсных гарантиях. str и синтаксис flow/enum/. — решения языка; отсутствие макросов и блочных комментариев — выбор профиля. panic! не алиас bark err: typed early return сохраняет обязательства владения. unwrap допустим в будущем только при доказанном успехе, иначе match/?/явная ошибка. Result и конкуренция не реализованы в NIR2.
 
 Проверено локально: 2086 source oracle cases, 6298 wire oracle cases, x64, побайтовая сборка GNU as/G0/NAS, офлайн Crystal и генерация ARM64. Нативный ARM64 — CI, не локальный результат. Полного самохостинга ещё нет.
+
+
+## Обновление 2026-12-16: дальнейшая архитектура и безопасность
+
+Проектные предложения пользователя по NUC, собственному backend, semantic compression, сквозным proofs, capabilities, causal scheduling, replay, ABI, FFI, bounded entropy и карте ASLR/PIE-защит зафиксированы ниже в консолидированном виде. Взаимоисключающие тезисы о безопасности без ASLR сохраняются как исследовательские гипотезы, не нормативные гарантии. Нормативный дизайн: ASLR-совместимый userland по умолчанию после реализации, fixed-base opt-in для обоснованных целей; SEAL дополняет, а не заменяет защиты. Изменения документов не являются реализацией.
+
+# Niron — направления развития: доказательства, причинность и нативный backend
+
+Дата: 2026-12-16. Статус: проектные решения и исследовательские задачи; не заявления о реализованных свойствах. Канонические wire-контракты и существующие seed сохраняются. См. [профиль языка](LANGUAGE_PROFILE.md), [политику безопасности](SECURITY_PROFILES.md) и [дорожную карту](DEVELOPMENT_ROADMAP.md). Не вводить новые акронимы для каждого прохода.
+
+## 1. Приоритеты и независимый backend
+
+- P0: Genesis → NAS → U0/U1 → Linker → Core V0–V6/T0–T2 → Crystal → frontend → минимальный воспроизводимый самохостинг. Нативное NIR2 — пока закрытый u64 subset, а не полноценный компилятор.
+- P0: явный переносимый Typed IR, причинный IR, ISA-specific Machine IR; раздельные legalization/selection, allocation, emission и linking. Crystal D0/D1 — основа, а не готовый универсальный backend. Собственная AOT-кодогенерация без обязательных LLVM, Cranelift, libc или GC. Внешние oracle-инструменты допустимы для разработки, не в обязательной цепи bootstrap.
+- Нативные цели x86-64/AArch64 Linux и x86-64 Windows, RAW для firmware. Сохранять минимальные seed, проверять размеры и скорость отдельно. 64–100 KiB для минимального self-hosting compiler — исследовательская цель, не оценка готового результата. Оптимизации: constant folding, peephole, dead code, простое register allocation; каждый проход с oracle и проверкой сохранения семантики.
+- Stage2 == stage1 при закреплённых исходниках, целевой архитектуре и окружении — тест самохостинга/воспроизводимости, не proof correctness. Самохостящийся компилятор может воспроизводить собственную ошибку.
+
+## 2. Сквозная сертификация (P0–P1)
+
+Source → AST (синтаксический контракт) → Typed IR (типы, предикаты) → Causal IR (владение/порядок/ресурсы) → Machine IR (сохранение инвариантов) → native bytes (валидируемая ISA-семантика) → ELF/PE/RAW (компоновка, entry, permissions, relocations).
+Каждая стадия может выдать проверяемый свидетель/сертификат, связанный с входом, выходом и версией semantics. Независимый checker проверяет утверждения и связывает их с реальным машинным кодом, а не просто хэширует сертификат. V4/V5/V6 — существующие компоненты, покрытие каждого свойства требует отдельной спецификации и доказательства. SEAL / niron verify — запланированная надстройка. Кодирование хэшей, canonical form, target/ABI/policy, ресурсы, imports и load mappings должны быть определены явно. Подпись происхождения отдельна от proof; подпись не доказывает корректность и хэш не является подписью.
+Возможны отдельные .proof, встроенная неисполняемая секция или контейнер; проверяемые малые артефакты не обязаны нести всю историю компиляции. Измерять размер сертификатов и checker, не обещать 200 B/1 KiB.
+
+## 3. Типы, права, причинные бюджеты (P1)
+
+Capability memory: права (read/write/execute/delegate/revoke), границы, срок, владелец, identity/provenance; выдача только через доверенный источник, сужение прав монотонно, объединение только при доказанной совместимости ресурса и владения. Линейная передача exclusive прав, безопасные read views по отдельным правилам. Удалённая передача требует аутентификации, anti-replay, подтверждения/отзыва и обработки отказов; байты не дают полномочия сами по себе. Revocation не следует автоматически из linearity. CHERI — перспективный hardware target, не обязательная зависимость. На software backend checker или изоляция должны предотвращать подделку/обход authority; стоимость измеряется.
+Иллюстративно: cap[File, Read], cap[File, Write]. Session types и линейный Result расширяют typestate. Доступ через FFI — явно доверенный контракт.
+Контракты requires/ensures/invariant/decreases/budget композируются, начальное подмножество — конечные диапазоны, арифметика, ограниченные циклы и ресурсы. Доказанное стирается runtime согласно Erasure; недоказуемое либо отвергается в strict profile, либо требует явно проверяемого Result/profile. Не обещать решатель произвольных свойств. 
+Bounded structured concurrency: scope/spawn, статические ёмкости каналов, владение и завершение на каждом пути, budget stacks/arenas/events. Deadlock freedom, liveness и termination — отдельные свойства, не следуют из ограничения памяти или lifetime.
+Static causal scheduling: Static (полное статическое расписание), Causal (готовность по причинным зависимостям), Adaptive (bounded runtime scheduler). Не вводить обязательные глобальные тики; причинный DAG, стабильные IDs, независимые ветви исполняются параллельно, детерминированное разрешение конфликтов при необходимости. Физический TT/WCET — дополнительный профиль со спецификацией оборудования, кешей, прерываний, ОС и I/O. Число причинных событий не равно физическим циклам.
+Versioned ABI: отдельно версии wire, ABI, layout, semantics and proof-policy, хэши интерфейсов, compatibility checks. Состояние мигрируется через типизированные схемы и проверяемые преобразования, не копированием адресов. Hot swap требует quiescence, linear handover и bounded in-flight state.
+Zero-cost FFI: direct native calls при совпадении ABI/layout без маршалинга, когда это возможно. Явные bounds, ownership, side effects, worst-case resource use, callbacks, lifetime, imports; внешние непроверенные библиотеки вне safe guarantees. Изолировать при необходимости. Платформенный ABI (SysV, Windows x64, AAPCS64) проверять отдельно.
+
+## 4. Replay, bounded nondeterminism, распределённость (P2–P3)
+
+ECHO: журнал stable logical event/resource IDs, причинных зависимостей, scheduler choices, внешних входов, syscall outcomes, RNG, сетевых сообщений и ошибок. Фиксировать версию бинарника и схемы; хэши одни не восстанавливают payload. Replay воспроизводит наблюдаемую семантику при полной записи/model; не обещать физические timing, адреса или битовую идентичность всей RAM разных ISA/OS.
+Bounded nondeterminism шире bounded entropy: отдельные проверяемые лимиты entropy_input (полученные случайные биты, не Shannon entropy), external_events, network_input, memory, workers, causal_steps. Исчерпание бюджета — явный Result или отказ по контракту. Не ослаблять криптографический RNG/ASLR и не путать ограничение получения данных с защитой от Spectre.
+Time travel: ограниченные снимки арены, стека, регистров, task/queue state, checkpoint + journal, восстановление последнего снимка и replay до события. Внешние side effects не откатываются автоматически. Политика размера/переполнения журнала и доступа к конфиденциальным payload. Команды replay --to=event:N, --forward=N — дизайн.
+BRIDGE: сначала детерминированная симуляция, затем локальный replay, затем распределённая запись/merge. Логические IDs, causal dependencies, bounded queues, backpressure, authentication, retries, deduplication, explicit loss/partition/crash model, capability handover. Воспроизведение записанных событий не означает детерминированность физической сети; гарантия liveness при partition требует предпосылок. Fault injection в симуляторе не заменяет hardware fault tolerance.
+
+## 5. NUC — опциональный post-bootstrap контейнер (P3)
+
+Не новый обязательный исполняемый формат и не замена ELF/PE/RAW. ОС не ищет ELF/PE в произвольной оболочке; отдельный host loader/extractor или стандартный native wrapper нужен для запуска. Firmware RAW загружает платформа. Один bundle может содержать несколько отдельно сгенерированных ISA/OS images; переносимый IR не превращает один native image в три ОС.
+Предложенный NIRONUC1 (version/target/format/flags/code/data/proof/loader offsets and sizes) хранится как черновая идея, не frozen wire. Лучше directory of target-specific entries с bounds, canonical encoding, versioned ABI, proofs, resources, content digests и optional signatures. Проверка размера, overflow, disjoint ranges, target, limits и signed coverage; loader проверяет проверяемые claims перед загрузкой; W^X, non-executable metadata. Поддержать PIC/PIE и допустимые relocation types, fixed только в заявленных профилях. ASLR не отключать по требованию контейнера. Спецификацию и parser fuzzing — после стабилизации native formats/proofs, без отдельного репозитория и без обязательного NUC для G0; оценки 100/200 B не подтверждены.
+Использования: multi-target distribution, reproducible content-addressed modules, версии/обновления/firmware, proofs и NiCE. Режимы nuc-elf/nuc-pe/nuc-direct — proposed labels, не доказанная возможность direct OS execution.
+
+## 6. NiCE semantic compression (P2, самостоятельный трек)
+
+G0/NAS hex decoder ≠ Cardinality Encoding. Сохраняются шесть NiCE-профилей: Tiny, Fast, Dense, Balanced, Direct, Archive. Domain schemas для SDO proofs, Typed IR/MIR, AST, types, machine-code patterns, game state/telemetry, networking. Семантическое кодирование сохраняет структурированные значения, но source formatting, exact bytes и unknown fields требуют отдельного lossless контракта. Direct operations/typecheck на encoded данных только при явной семантике и независимых тестах; canonical roundtrip + bounds/checker. Не заявлять, что все варианты быстрее/плотнее Zstd.
+Benchmark: raw/native representation; Zstd level 1/3 и trained dictionary; NiCE alone; NiCE+Zstd (время encoding+compression+decoding, включая preprocessing); размер с dictionaries/metadata/decoder, peak memory, median/tail latency, разнородные и losing cases, fixed hardware and corpora. NiCE Archive — отдельный долгосрочный generic compression research, не prerequisite самохостинга.
+
+## 7. Порядок реализации
+
+1. Стабильный native bootstrap и Typed/Machine IR; независимый verifier и доказательства малых преобразований.
+2. Surface typechecker, checked arithmetic, contracts, capabilities, bounded structured concurrency и causal scheduling.
+3. Secure userland output, ABI / FFI, fmt/test/assist/build и минимальная stdlib. Профиль PIE не должен задержать сохранение проверенных seed.
+4. Replay и proof packaging, versioned ABI migration, NiCE schemas.
+5. NUC, reverse debugging, distributed execution, experimental unikernel.
+Никаких произвольных заявлений «единственный в мире», «доказана безошибочность», «WCET бесплатно» или оценок в байтах без реализации и измерения.
+
+Сравнительные precedents: [CompCert](https://compcert.org/doc/), [Cranelift](https://cranelift.dev/), [Go backend](https://go.dev/src/cmd/compile/README), [CHERI](https://www.cl.cam.ac.uk/research/security/ctsrd/cheri/), [SPARK contracts](https://learn.adacore.com/courses/Guidelines_for_Safe_and_Secure_Ada_SPARK/chapters/guidelines/robust_programming_practice/rpp09_use_precondition_and_postcondition_contracts.html), [FoundationDB simulation](https://apple.github.io/foundationdb/client-testing), [rr](https://rr-project.org/), [Zstandard RFC 8878](https://www.rfc-editor.org/rfc/rfc8878.html).
+
+
+# Security profiles — native layout, proofs and defense in depth
+
+Status: design policy and implementation backlog (2026-12-16), not a security certification. Existing G0/NAS/U0/U1/P/L/V/T and Crystal fixed-base seed contracts remain supported. The research proposals that SEAL could replace ASLR and that safe Niron eliminates all attacks are recorded below as hypotheses, not accepted guarantees. The default production policy supersedes conflicting drafts.
+
+## 1. Independent properties
+
+- Reproducible build: fixed source, dependency/toolchain versions, target, flags and controlled environment → identical file bytes; fix timestamps, ordering, paths and seeds. Neither fixed runtime addresses nor PIC alone guarantee reproducibility.
+- Runtime semantic determinism: same modeled inputs and scheduling constraints → equivalent observations. Raw addresses, physical timings and independent OS events are not automatically reproduced.
+- PIC: code does not rely on a fixed load base; PIE: executable loadable at varying bases. Some PIC is relocation-free; some PIC/PIE uses relocations. MMU is not required for PIC: firmware and loaders can place it in physical RAM. Relocation-free code, link-time relocations and runtime relocations are distinct.
+- ASLR: OS/loader mitigation for exploitation of memory-corruption and information leaks; ASLR is not a proof of safety. Never disable it globally or force it off for ordinary userland. A fixed-base image may still have ASLR of stack and other mappings.
+- Signed code, independently verified properties and runtime hardening are complementary controls. A valid proof can show only claims in an explicit machine model under assumptions; a signature establishes provenance/integrity against a trust policy, not safety. Neither is generally strictly stronger than or a replacement for ASLR.
+
+## 2. Target profile policy
+
+Keep ISA/OS, output format, runtime/security profile and relocation policy separate rather than overload --target. Proposed syntax, not implemented:
+- --target=x86_64-linux --profile=userland --layout=pie (default once validated); same for AArch64 Linux.
+- --target=x86_64-windows --profile=userland --layout=relocatable (ASLR-compatible PE).
+- --profile=embedded: platform-defined layout; fixed or PIC explicitly selected; no-MMU systems may use PIC but cannot assume OS ASLR.
+- --profile=rt: deterministic layout only when required by platform/safety case; fixed opt-in and threat model, not required for WCET.
+- --profile=seed: retain small legacy fixed-base canonical artifacts; exceptional bootstrap profile, not a production security claim.
+- --profile=unikernel: deferred experimental target, fixed or relocatable according to platform; reduced dependencies may reduce attack surface but drivers, network, isolation and firmware still require validation.
+Existing fixed-base toolchain artifacts may be preserved for byte-stable bootstrap; ordinary developer-facing versions should ultimately be hardened, especially parsers of untrusted data. No claim that minimal seed has no usable corruption gadgets or no benefit from ASLR. Code size/latency changes must be measured, not fixed 30–50 B estimates.
+
+## 3. Crystal/backend migration plan
+
+| Component | Action |
+|---|---|
+| G0 minimal, existing NAS/U0/U1/P/L/V/T | Preserve canonical profiles/wire bytes and existing tests; audit and add hardened variants separately as feasible. |
+| Crystal D0/D1, direct and static stubs | Introduce explicit relocation/layout policy in Machine IR; inspect absolute immediates, address-bearing literals and branch fixups. Reported x_template/a_template, 0x400000/0x410000 constants are audit leads, not verified here for every path. |
+| x86-64 | Use RIP-relative data and relative control transfers when representable; distinguish integer immediates from addresses; range-check displacements and handle far references explicitly. |
+| AArch64 | Use PC-relative branches/literals and ADR/ADRP+ADD where valid; bounds/alignment/carry and relocation validation. |
+| ELF userland | Add tested ET_DYN/PIE output with appropriate load segments/entry, PT_GNU_STACK where needed, no writable-executable segment; support truly relocation-free static PIE or bounded supported relocations. No claim default shipped before validation. |
+| PE userland | Implement/test valid relocation information where needed, DYNAMIC_BASE, NX_COMPAT and high-entropy VA where appropriate; verify Windows loader and process policies. |
+| Core V4/V5/V6 | Keep stable resource/region IDs and relative offsets where allowed by each wire contract. Audit real certificate semantics; no assumption that all address arithmetic disappears. |
+| SEAL | Hash canonical on-disk bytes plus relevant mapping/relocation descriptors, target, ABI, security policy; verify actual loaded-image relation where necessary. Signature separate. SipHash-64 is not a digital signature. |
+| ECHO | Stable logical IDs, relative region offsets, recorded external values; normalize or model raw addresses at FFI boundary rather than omit information needed for replay. |
+| NUC | Optional bundle; PIC and relocation support; no requirement to turn ASLR off. |
+
+Acceptance gates: old canonical files unchanged, new images match reference semantics at multiple bases, validated relocation range and bounds, no unsupported relocation silently accepted, RX/RW separated and stack NX when platform supports, reject malformed headers/offsets, differential tests for x64/ARM64 and real Windows ASLR-compatible execution. Inspect with readelf/objdump or PE parser in development, run repeated launches with ASLR enabled and observe bases (not just headers), compare deterministic file bytes across builds. Explicit fixed opt-in recorded in proof/policy. No globally disabling OS protections in testing.
+
+## 4. Defense map
+
+| Family | Measures and Niron policy |
+|---|---|
+| Layout | ASLR/PIE default for normal userland once available; stack/heap randomization and KASLR are OS mechanisms. Heap-specific free-list hardening (safe linking etc.) not applicable to a heap-free component, but arena metadata, stack buffers and imported allocators still need safety. |
+| Control flow | Stack canaries, CFI, Intel CET (IBT/shadow stack), ARM PAC, SafeStack, return-address protection, Windows CFG: retain supported platform hardening and evaluate support in emitter/ABI. Do not blanket-disable merely because source has no raw pointers; returns, compiler bugs, FFI and indirect dispatch remain relevant. CPU support alone does not enable all mitigations; compiler/OS/loader and metadata may be necessary. |
+| Execution | NX/DEP, W^X, separate RX/RW mappings, nonexec stack/data, read-only metadata, execute-only if supported; SMEP/SMAP and kernel protections are OS. Code signing and measured/verified launch are separate from mathematical proofs. |
+| Bounds | Checked arrays/slices/strings and arithmetic, proof-directed removal of redundant runtime checks; otherwise explicit Result/check, no unchecked indexing. libc FORTIFY applies only when using libc. ASan/TSan/MSan, fuzzers, canaries, ARM MTE and CHERI are valuable for development and defense-in-depth; absence of raw source pointers does not by itself establish machine memory safety. |
+| Types | Linear ownership, path-sensitive initialization, session/capability types, refinement predicates, non-null by construction as appropriate; Erasure removes proven metadata but does not itself prevent type confusion. Unrestricted dependent types not a current priority. |
+| Isolation | OS process isolation, seccomp/landlock/pledge as available, least privilege and FFI sandbox. scope/spawn do not imply process separation. KPTI/microkernels are platform choices, unikernel target experimental. |
+| Speculation | Retpoline, IBRS, STIBP, LFENCE and hardware mitigations depend on architecture/OS/compiler. Safe code may still have secret-dependent branches/addresses, speculation leaks, timing/cache channels; no blanket claim Spectre v1/v2/v4 or other variants impossible. Constant-time profile and side-channel threat model are separate work. |
+| Integrity | Independent checker verifies explicit claims about machine code; digital signature with authenticated keys and policy, build provenance and reproducibility mitigate supply-chain risks but do not prevent all malicious signed code, compromised keys or proof-checker bugs. Do not execute untrusted payload solely because its checksum matches. |
+
+## 5. Threat classes and conditions
+
+These are intended properties, not achievements of current NIR2/seed. No comparative scores of 15/15 vs Rust/Go and no blanket claim of exploit impossibility.
+- Use-after-free, double-free, dangling references: require sound lifetime/linear ownership, aliasing and allocation model; arena reuse also checked.
+- Heap/stack/arena buffer overflow: No-Heap removes general heap allocator, not out-of-bounds writes. Static bounds or checked access and backend integrity needed.
+- Uninitialized use: path-sensitive definite initialization across joins/loops; whole backend preserves.
+- Type confusion: sound type representation, validated FFI/serialization and machine lowering.
+- Data races: exclusive mutable access, safe synchronization and memory model, including cross-thread/device/FFI behavior.
+- Stack exhaustion: bounded call depth, frame/recursion/interrupt/OS stack assumptions; compiled budget verifies only modeled resources.
+- OOM: proven program-owned memory upper bound assumes platform supplies reserved resources; OS launch/allocation, external services and physical failure can still fail.
+- Deadlock: bounded channels/structured scope do not rule out cyclic waits; requires separate liveness/order proof.
+- Leaking children: scoped lifetime, bounded termination/cancellation and explicit join; a nonterminating child may block scope.
+- Null: no implicit null in safe interfaces; explicit optional values and FFI check.
+- Unhandled errors: linear Result on all reachable paths where supported, not logic correctness or guaranteed handling of external termination.
+- Integer overflow: specify semantics separately per operation.
+- External/kernel/hardware/side channels/fault injection: outside language-only guarantees; proof checker and signatures do not detect runtime physical faults by default; replay is not fault protection.
+
+## 6. Arithmetic
+
+Preserve NIR1/NIR2 closed existing behavior, including the NIR2 specific contracts (% divisor nonzero, shifts 0–63 and left shift truncates). Current bootstrap wrapping arithmetic is not silently changed. Future safe general surface proposal: strict +, -, * and division/shift only with proven domain/range, otherwise explicitly checked Result; explicit wrapping_add/sub/mul (and wrapping shifts with defined semantics), saturating operations only when requested. Overflow policy in typed IR/wire version, no accidental CPU behavior. Signed overflow, rounding, integer conversion and address extent calculations need distinct contracts. Distinguish intentional modular computation from size/offset overflow. Test boundary cases, differential oracle and checker; no claim runtime checks are universally unnecessary.
+
+## 7. Research hypothesis preserved from submitted design
+
+A separate restricted, closed-world, verified image might deliberately choose a deterministic fixed layout; proposed SEAL + signed execution + capability memory could reduce reliance on randomized address layout for *specific proven memory/control safety properties*. Evaluate against explicit threat assumptions, proof scope, verified linking/loading, FFI and toolchain trust, hardware behavior, and measured cost. FFI can instead be an isolated process/capability boundary; trusted compiler/runtime checker also requires hardening and audit. Fixed layout can simplify certain embedded/WCET analyses but neither implies deterministic execution nor is needed for reproducible builds, hot swap or distributed determinism. Logical offsets/tokens preferable to exposed addresses. Causal scheduling, replay, bounded concurrency, proofs, ABI and network protocols should remain ASLR-compatible; no capability can be manufactured from arbitrary integer/address.
+Rejected as normative: "safe Niron does not need ASLR", "SEAL strictly stronger than ASLR", "all 15 attack classes eliminated", "stack canaries/CFI/MTE/sanitizers never necessary", "PIC impossible without MMU", "all FFI and toolchain certified by proof", "bounded entropy mitigates Spectre/fault injection". Retain as research discussion only. General userland policy: **proofs and capabilities complement, not replace, platform hardening; ASLR-compatible output by default, explicit fixed-base for justified special deployments.**
+
+References: [Microsoft exploit protection](https://learn.microsoft.com/en-us/defender-endpoint/exploit-protection-reference), [Microsoft buffer overruns](https://learn.microsoft.com/en-us/windows/win32/SecBP/avoiding-buffer-overruns), [PE format](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format), [Linux Spectre mitigations](https://docs.kernel.org/6.12/admin-guide/hw-vuln/spectre.html), [CompCert](https://compcert.org/doc/), [CHERI](https://www.cl.cam.ac.uk/research/security/ctsrd/cheri/).
+

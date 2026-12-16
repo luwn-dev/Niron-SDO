@@ -51,3 +51,7 @@ The [new native frontend](../frontend/typed/README.md) and [NIR1 checker/folder]
 ## Native NIR2 arithmetic milestone
 
 Implemented the separate closed u64 NIR2 source/lowering profile: exact `let`/`var` aliases, checked remainder and shifts, precedence and offline Crystal integration. NIR1 remains unchanged. Next: widen the typed language with explicit arithmetic contracts, verified nonconstant operands and typed Result paths; this is not yet a self-hosting compiler. See [Language profile](LANGUAGE_PROFILE.md).
+
+## Next architecture and security milestones (2026-12-16)
+
+See [future design](FUTURE_DESIGN.md) and [security profiles](SECURITY_PROFILES.md). Priority: complete native bootstrap and Machine IR; independent proof chain; typed contracts, checked arithmetic and capabilities; bounded causal scheduling and structured concurrency; production PIE/ASLR-compatible PE, ABI and explicit FFI boundary; replay and bounded nondeterminism; NiCE semantic compression in its separate track; then optional NUC, reverse debugging and distributed execution. The existing fixed-base byte contracts remain canonical for seed profiles. No proof, self-hosting or security claim may be reported as implemented before its acceptance tests.

@@ -21,3 +21,6 @@
 Исторические замеры и отчёты сохранены в [archive](../archive/README.md). Действующие грамматики находятся в README соответствующих стадий Genesis.
 
 - [Language profile: SDO laws, syntax choices and NIR2](LANGUAGE_PROFILE.md)
+
+- [Future design: native backend, proof chain, bounded causality, NiCE and optional NUC](FUTURE_DESIGN.md)
+- [Security profiles: ASLR/PIE, capabilities, proof boundaries and defense in depth](SECURITY_PROFILES.md)
