@@ -2,6 +2,8 @@
 
 | Раздел | Содержание |
 |---|---|
+| [Дорожная карта](DEVELOPMENT_ROADMAP.md) | Самохостинг, BOLT/BITE, RUNE, WOOF/MEoW, PURR, PALC, RIFT, Quill и критерии приёмки |
+| [Рабочая база](NIRON_DEVELOPMENT_BASELINE.ru.md) | Полный журнал требований, кандидатов и аудита |
 | [Genesis](GENESIS.md) | Bootstrap, стадии G0–G5, воспроизводимость |
 | [Crystal](CRYSTAL.md) | ISA, ABI, форматы и прямое кодирование |
 | [Индексы и erasure](INDEX_ERASURE.md) | Типы, память, доверенная граница |
