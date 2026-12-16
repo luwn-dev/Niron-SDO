@@ -75,6 +75,10 @@ echo $?
 
 This is a first source program, not a self-hosting general compiler.
 
+## PURR reference data
+
+[Experimental PURR v0.1](tools/purr/README.md): actual closed-source grammar card, suggestion-only anchors and tested examples. Optional offline reference CLI, not a complete language assistant or production dependency.
+
 ## Boundaries and reference
 
 The current binary IR covers restricted subsets, not the full SDO ownership/type system. Core certificates are not yet universally bound to every emitted operation. A general source frontend, integrated 1D–8D → 0D, general module/section linking, PE binder and self-hosting are pending. Except for source42.nir, the .nir examples describe intended syntax, not accepted source programs.
