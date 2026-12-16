@@ -1,0 +1,547 @@
+{
+  "schema": "niron-purr-anchors/0.1",
+  "profile": "experimental-source-seeds",
+  "policy": "Suggestions only. Draft anchors may refer to syntax not supported by these seeds. Do not apply automatically or treat as translation.",
+  "items": [
+    {
+      "from": "fn",
+      "to": "flow",
+      "conf": "high",
+      "kind": "kw",
+      "note": "`flow` is Niron's function keyword; `fn` does not exist.",
+      "source_proposed_fix": true,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "pub fn",
+      "to": "flow",
+      "conf": "high",
+      "kind": "kw",
+      "note": "No visibility modifiers in Niron.",
+      "source_proposed_fix": true,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "pub",
+      "to": "",
+      "conf": "high",
+      "kind": "kw",
+      "note": "No visibility modifiers.",
+      "source_proposed_fix": true,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "let",
+      "to": "var",
+      "conf": "high",
+      "kind": "kw",
+      "note": "Bindings use `var`, not `let`.",
+      "source_proposed_fix": true,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "let mut",
+      "to": "var",
+      "conf": "high",
+      "kind": "kw",
+      "note": "All Niron `var` bindings are mutable.",
+      "source_proposed_fix": true,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "mut",
+      "to": "",
+      "conf": "high",
+      "kind": "kw",
+      "note": "No `mut`; use `var`.",
+      "source_proposed_fix": true,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "use",
+      "to": "import",
+      "conf": "high",
+      "kind": "kw",
+      "note": "Imports are `import \"path\";`.",
+      "source_proposed_fix": true,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "return",
+      "to": "yield",
+      "conf": "high",
+      "kind": "kw",
+      "note": "Synonym set: yield/next/rtrn/cnt/count/cnt. Use `yield`.",
+      "source_proposed_fix": true,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "struct",
+      "to": "enum",
+      "conf": "low",
+      "kind": "kw",
+      "note": "Niron has sum types (`enum`) only; use enum with one variant for product types.",
+      "source_proposed_fix": false,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "impl",
+      "to": "",
+      "conf": "low",
+      "kind": "kw",
+      "note": "No methods on types; use free `flow`s.",
+      "source_proposed_fix": false,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "trait",
+      "to": "enum",
+      "conf": "low",
+      "kind": "kw",
+      "note": "No traits; use enum + match or a Result-like convention.",
+      "source_proposed_fix": false,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "async",
+      "to": "spawn",
+      "conf": "medium",
+      "kind": "kw",
+      "note": "Concurrency is structured: `spawn` inside `scope`.",
+      "source_proposed_fix": false,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "await",
+      "to": "scope exit",
+      "conf": "medium",
+      "kind": "kw",
+      "note": "`scope` joins children automatically — no await.",
+      "source_proposed_fix": false,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "continue",
+      "to": "",
+      "conf": "low",
+      "kind": "kw",
+      "note": "`continue` is not yet in Niron; restructure the loop.",
+      "source_proposed_fix": false,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "where",
+      "to": "",
+      "conf": "low",
+      "kind": "kw",
+      "note": "No `where` clauses.",
+      "source_proposed_fix": false,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "unsafe",
+      "to": "",
+      "conf": "high",
+      "kind": "kw",
+      "note": "No unsafe blocks; safety is by construction.",
+      "source_proposed_fix": false,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "dyn",
+      "to": "",
+      "conf": "low",
+      "kind": "kw",
+      "note": "No dynamic dispatch yet.",
+      "source_proposed_fix": false,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "ref",
+      "to": "",
+      "conf": "low",
+      "kind": "kw",
+      "note": "No references; linear move semantics.",
+      "source_proposed_fix": false,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "String",
+      "to": "str",
+      "conf": "high",
+      "kind": "ty",
+      "note": "Only one string type: `str`.",
+      "source_proposed_fix": true,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "&str",
+      "to": "str",
+      "conf": "high",
+      "kind": "ty",
+      "note": "No references; strings are `str` by value.",
+      "source_proposed_fix": true,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "()",
+      "to": "unit",
+      "conf": "high",
+      "kind": "ty",
+      "note": "Unit type is `unit`, not `()`.",
+      "source_proposed_fix": true,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "Vec<T>",
+      "to": "chan T(cap=N)",
+      "conf": "medium",
+      "kind": "ty",
+      "note": "No heap vector; use a bounded channel inside `scope`.",
+      "source_proposed_fix": false,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "Vec",
+      "to": "chan",
+      "conf": "medium",
+      "kind": "ty",
+      "note": "No heap vector.",
+      "source_proposed_fix": false,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "Option<T>",
+      "to": "Result[T, E]",
+      "conf": "low",
+      "kind": "ty",
+      "note": "Prefer Result; or a user enum with two variants.",
+      "source_proposed_fix": false,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "HashMap",
+      "to": "",
+      "conf": "high",
+      "kind": "ty",
+      "note": "Not in stdlib; no map type yet.",
+      "source_proposed_fix": false,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "BTreeMap",
+      "to": "",
+      "conf": "high",
+      "kind": "ty",
+      "note": "Not in stdlib.",
+      "source_proposed_fix": false,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "Box<T>",
+      "to": "",
+      "conf": "high",
+      "kind": "ty",
+      "note": "No heap; no Box.",
+      "source_proposed_fix": false,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "Rc<T>",
+      "to": "",
+      "conf": "high",
+      "kind": "ty",
+      "note": "No heap; no Rc.",
+      "source_proposed_fix": false,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "Arc<T>",
+      "to": "",
+      "conf": "high",
+      "kind": "ty",
+      "note": "No heap; no Arc.",
+      "source_proposed_fix": false,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "RefCell<T>",
+      "to": "",
+      "conf": "high",
+      "kind": "ty",
+      "note": "No heap; no RefCell.",
+      "source_proposed_fix": false,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "i32",
+      "to": "u64",
+      "conf": "high",
+      "kind": "ty",
+      "note": "Only `u64` integer; no sign variants.",
+      "source_proposed_fix": true,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "u32",
+      "to": "u64",
+      "conf": "high",
+      "kind": "ty",
+      "note": "Only `u64`.",
+      "source_proposed_fix": true,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "i64",
+      "to": "u64",
+      "conf": "high",
+      "kind": "ty",
+      "note": "Only `u64`.",
+      "source_proposed_fix": true,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "u16",
+      "to": "u64",
+      "conf": "high",
+      "kind": "ty",
+      "note": "Only `u64`.",
+      "source_proposed_fix": true,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "u8",
+      "to": "u64",
+      "conf": "high",
+      "kind": "ty",
+      "note": "Only `u64`.",
+      "source_proposed_fix": true,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "f32",
+      "to": "u64",
+      "conf": "low",
+      "kind": "ty",
+      "note": "No floats; use fixed-point in `u64`.",
+      "source_proposed_fix": false,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "f64",
+      "to": "u64",
+      "conf": "low",
+      "kind": "ty",
+      "note": "No floats.",
+      "source_proposed_fix": false,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "println!",
+      "to": "io.println(",
+      "conf": "high",
+      "kind": "mac",
+      "note": "No macro syntax `!`; io.println is a normal flow.",
+      "source_proposed_fix": true,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "format!",
+      "to": "io.format(",
+      "conf": "high",
+      "kind": "mac",
+      "note": "No `!`.",
+      "source_proposed_fix": true,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "vec!",
+      "to": "chan T(cap=N)",
+      "conf": "medium",
+      "kind": "mac",
+      "note": "Use a bounded channel.",
+      "source_proposed_fix": false,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "panic!",
+      "to": "bark err(",
+      "conf": "medium",
+      "kind": "mac",
+      "note": "No panics; use Result.",
+      "source_proposed_fix": false,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": ".unwrap()",
+      "to": "match ... { ok(v) => v, err(e) => bark err(e) }",
+      "conf": "medium",
+      "kind": "meth",
+      "note": "No unwrap; match or `?`.",
+      "source_proposed_fix": false,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": ".expect(...)",
+      "to": "match ... { ok(v) => v, err(e) => bark err(e) }",
+      "conf": "medium",
+      "kind": "meth",
+      "note": "No expect.",
+      "source_proposed_fix": false,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": ".clone()",
+      "to": "",
+      "conf": "medium",
+      "kind": "meth",
+      "note": "Linear types cannot be cloned; move or restructure.",
+      "source_proposed_fix": false,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "if (",
+      "to": "if ",
+      "conf": "high",
+      "kind": "pat",
+      "note": "No parens around conditions.",
+      "source_proposed_fix": true,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "while (",
+      "to": "while ",
+      "conf": "high",
+      "kind": "pat",
+      "note": "No parens around conditions.",
+      "source_proposed_fix": true,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "for (",
+      "to": "for ",
+      "conf": "high",
+      "kind": "pat",
+      "note": "No parens around conditions.",
+      "source_proposed_fix": true,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "} ;",
+      "to": "}",
+      "conf": "high",
+      "kind": "pat",
+      "note": "No semicolon after a block.",
+      "source_proposed_fix": true,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": ";;",
+      "to": ";",
+      "conf": "high",
+      "kind": "pat",
+      "note": "Double semicolon.",
+      "source_proposed_fix": true,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "/*",
+      "to": "//",
+      "conf": "high",
+      "kind": "pat",
+      "note": "Only line comments.",
+      "source_proposed_fix": true,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "*/",
+      "to": "",
+      "conf": "high",
+      "kind": "pat",
+      "note": "Closing of forbidden block comment.",
+      "source_proposed_fix": true,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "::",
+      "to": ".",
+      "conf": "high",
+      "kind": "pat",
+      "note": "Module path uses `.`, not `::`.",
+      "source_proposed_fix": true,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "&mut",
+      "to": "",
+      "conf": "medium",
+      "kind": "pat",
+      "note": "No references; move linear values.",
+      "source_proposed_fix": false,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    },
+    {
+      "from": "&",
+      "to": "",
+      "conf": "medium",
+      "kind": "pat",
+      "note": "No references.",
+      "source_proposed_fix": false,
+      "fix": false,
+      "status": "advisory; requires context and semantic review"
+    }
+  ]
+}
