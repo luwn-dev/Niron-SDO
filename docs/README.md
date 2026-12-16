@@ -20,3 +20,4 @@
 
 Исторические замеры и отчёты сохранены в [archive](../archive/README.md). Действующие грамматики находятся в README соответствующих стадий Genesis.
 
+- [Language profile: SDO laws, syntax choices and NIR2](LANGUAGE_PROFILE.md)

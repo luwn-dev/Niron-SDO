@@ -140,6 +140,9 @@ jobs:
       - name: Native typed source and verified closed IR lowering
         if: matrix.target == 'x86_64-linux'
         run: python tests/test_typed_frontend.py --output /tmp/crystal-output
+      - name: Native NIR2 arithmetic and declaration aliases
+        if: matrix.target == 'x86_64-linux'
+        run: python tests/test_typed_frontend_v2.py --output /tmp/crystal-output
       - name: PURR actual seed grammar fixtures
         if: matrix.target == 'x86_64-linux'
         run: python tests/test_purr_data.py
@@ -188,6 +191,9 @@ jobs:
       - name: Typed frontend native ARM64 program execution
         if: matrix.target == 'aarch64-linux'
         run: python tests/test_typed_frontend.py --output crystal-output --execute-arm
+      - name: NIR2 native ARM64 program execution
+        if: matrix.target == 'aarch64-linux'
+        run: python tests/test_typed_frontend_v2.py --output crystal-output --execute-arm
       - name: Crystal Direct D0 native execution
         run: python tests/test_crystal_direct.py --output crystal-output --execute ${{ matrix.target }}
       - name: Crystal Direct D1 native execution

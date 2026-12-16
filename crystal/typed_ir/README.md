@@ -45,3 +45,5 @@ Consumer: [D1](../direct_reg/README.md). Independent Python oracle,
 G0/NAS0/assembler equivalence and native target pipeline in
 `tests/test_typed_frontend.py`. No Python or hosted assembler in the
 production offline driver.
+
+The separate [NIR2 checker](../typed_ir_v2/README.md) adds checked remainder and shifts. NIR1 wire compatibility is preserved.

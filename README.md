@@ -104,3 +104,7 @@ The current binary IR covers restricted subsets, not the full SDO ownership/type
 ## Naming and syntax
 
 Niron is the language; SDO is its ownership model; Genesis, Crystal and NiCE are toolchain/encoding names. Other subsystem names are internal roadmap labels, not required vocabulary. Prefer ordinary descriptions in user-facing docs and `yield` for normal flow results. In the proposed full language, `bark` returns early from a flow; `break` exits a loop. The experimental seed supports only its documented closed subset. See the [roadmap glossary](docs/DEVELOPMENT_ROADMAP.md).
+
+### Language profile
+
+The new [native NIR2 subset](frontend/typed_v2/README.md) supports `let`/`var`, `%`, `<<` and `>>` with checked operand domains, retaining NIR1. [Language design](docs/LANGUAGE_PROFILE.md) separates SDO invariants from seed limitations and style. General typed Result and bounded concurrency remain planned.

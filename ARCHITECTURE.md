@@ -84,3 +84,7 @@ Source → lexer/parser → HIR → Spatial IR (1–3D) → Causal Ownership IR 
 - Bennett, Logical Reversibility of Computation (1973); Shapiro et al., Conflict-Free Replicated Data Types (2011).
 - Hurwitz, Über die Composition der quadratischen Formen (1898).
 - [Genesis](docs/GENESIS.md), [Crystal](docs/CRYSTAL.md).
+
+## Semantic laws versus surface syntax
+
+See [Language profile](docs/LANGUAGE_PROFILE.md) for the distinction between SDO invariants, current seed limitations and stylistic decisions. NIR2 admits `let`/`var`, unsigned `%` and bounded `<<`/`>>`; the independent lowering checker rejects invalid operands before emitting code. This is a new wire profile, not a change to NIR1. Typed error return remains distinct from implicit abrupt termination.

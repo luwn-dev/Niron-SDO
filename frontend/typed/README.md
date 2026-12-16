@@ -68,3 +68,5 @@ Audit: `python3 tests/test_typed_frontend.py --output /tmp/typed-audit`.
 1554 source and 5242 wire oracle checks; G0/NAS0/GNU as exact images;
 x64 runtime; D1 + packer and full binder repeatability and failure
 preservation. ARM images are generated and included in native CI.
+
+The separate [NIR2 source profile](../typed_v2/README.md) adds declaration aliases and checked remainder/shifts without changing NIR1.

@@ -29,3 +29,5 @@ INVALID (all profiles)
 fn main() -> u64 pure { yield 42; }
 flow main() -> u64 pure { yield 1 * 2; }
 flow main() -> u64 pure { yield 42 }
+
+Profile note: the rules above describe the fused seed, not all SDO-compatible syntax. The separate NIR2 typed profile supports let/var, %, << and >>. See docs/LANGUAGE_PROFILE.md.

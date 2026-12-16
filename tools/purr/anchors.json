@@ -38,7 +38,7 @@
       "to": "var",
       "conf": "high",
       "kind": "kw",
-      "note": "Bindings use `var`, not `let`.",
+      "note": "NIR2 supports let and var as aliases; fused profiles have no local bindings. No rewrite required in NIR2.",
       "source_proposed_fix": true,
       "fix": false,
       "status": "advisory; requires context and semantic review"
@@ -408,7 +408,7 @@
       "to": "bark err(",
       "conf": "medium",
       "kind": "mac",
-      "note": "No panics; use Result.",
+      "note": "No implicit abort in the safe profile; explicit typed error return is not a panic alias. Result syntax is planned, not supported by the fused seed.",
       "source_proposed_fix": false,
       "fix": false,
       "status": "advisory; requires context and semantic review"
@@ -418,7 +418,7 @@
       "to": "match ... { ok(v) => v, err(e) => bark err(e) }",
       "conf": "medium",
       "kind": "meth",
-      "note": "No unwrap; match or `?`.",
+      "note": "Extraction needs proven success or explicit Result handling; match and ? are planned, not fused-seed syntax.",
       "source_proposed_fix": false,
       "fix": false,
       "status": "advisory; requires context and semantic review"

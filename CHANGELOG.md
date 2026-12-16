@@ -43,3 +43,9 @@
 - Crystal B0/E0: native 1816-byte fixed-base ELF bridge, D1 leaf module emission, checked manifest/section binding, pinned Genesis P1/P2 and transactional offline driver. Restricted x64/AArch64 ELF profile, not general verified IR lowering.
 
 - Новый экспериментальный frontend локальных u64 (1236 Б) и независимый native NIR1 checker/folder (567 Б); воспроизводимы G0/NAS0. 1554 source и 5242 wire oracle checks, полная офлайн-сборка Crystal, запуск x64 и сохранение результата при ошибке. ARM64 — кросс-генерация и CI. Существующие S0/D1 без изменений.
+
+## Native NIR2 arithmetic profile
+
+- Separate native source seed (1391 B) and closed IR validator/lowerer (681 B); NIR1 byte contract unchanged.
+- `let`/`var` aliases; `%`, `<<`, `>>` with explicit checked domains and precedence.
+- Local x64: 2086 source oracle cases and 6298 wire oracle cases; offline Crystal and cross-target generation checked. Native ARM64 execution is included in CI, not verified locally.

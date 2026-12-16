@@ -47,3 +47,7 @@ Keep G0 canonical/full-grammar and standalone, with separate measured candidates
 ### First implemented typed IR slice
 
 The [new native frontend](../frontend/typed/README.md) and [NIR1 checker/folder](../crystal/typed_ir/README.md) implement single-initialization locals in a closed pure u64 flow. The wire is target-neutral with explicit `u64` type, bind/load ordinals and exact return. Native checker independently rejects malformed inputs and emits the existing D1 protocol. G0/NAS0 reproducibility, independent oracle and native x64 execution pass locally; CI includes ARM64 artifacts. General runtime variable allocation and control flow, causal/linear resource checks, target-specific machine IR and self-hosting remain open. Next: explicit checked mutable storage or nonconstant values, then control-flow edges and path-sensitive joins rather than unbounded constant evaluation.
+
+## Native NIR2 arithmetic milestone
+
+Implemented the separate closed u64 NIR2 source/lowering profile: exact `let`/`var` aliases, checked remainder and shifts, precedence and offline Crystal integration. NIR1 remains unchanged. Next: widen the typed language with explicit arithmetic contracts, verified nonconstant operands and typed Result paths; this is not yet a self-hosting compiler. See [Language profile](LANGUAGE_PROFILE.md).
