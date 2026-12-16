@@ -61,9 +61,23 @@ echo $?
 
 The example returns 42. The offline driver invokes native D1, E0, Genesis P2/P1/L1/L0, B0 and the streaming ELF writer. It publishes only after all stages succeed; shell and system file utilities remain trusted dependencies. Python is only an optional initial byte writer and independent test oracle.
 
+## Experimental source frontend
+
+The [native source seed S0](frontend/seed/README.md) compiles the closed pure
+u64 flow/yield subset in [source42.nir](examples/source42.nir) through D1 and
+the offline Crystal linker. On Linux x64, with a materialized G0:
+
+```sh
+sh frontend/seed/compile.sh x ./g0 examples/source42.nir app
+./app
+echo $?
+```
+
+This is a first source program, not a self-hosting general compiler.
+
 ## Boundaries and reference
 
-The current binary IR covers restricted subsets, not the full SDO ownership/type system. Core certificates are not yet universally bound to every emitted operation. A source frontend, integrated 1D–8D → 0D, general module/section linking, PE binder and self-hosting are pending. The .nir examples describe intended syntax, not accepted source programs.
+The current binary IR covers restricted subsets, not the full SDO ownership/type system. Core certificates are not yet universally bound to every emitted operation. A general source frontend, integrated 1D–8D → 0D, general module/section linking, PE binder and self-hosting are pending. Except for source42.nir, the .nir examples describe intended syntax, not accepted source programs.
 
 [Technical reference](docs/README.md) · [Architecture](ARCHITECTURE.md) · [Toolchain profiles](docs/TOOLCHAIN_PROFILES.md) · [Changelog](CHANGELOG.md) · [Roadmap](https://github.com/luwn-dev/.github/blob/main/ROADMAP.md).
 
@@ -72,3 +86,4 @@ The current binary IR covers restricted subsets, not the full SDO ownership/type
 ## License
 
 [Apache License 2.0](LICENSE). The pinned Genesis code is distributed under the same license ([copy](genesis/LICENSE)); this license overlay does not change the pinned machine sources.
+
