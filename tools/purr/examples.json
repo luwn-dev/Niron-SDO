@@ -1,0 +1,256 @@
+{
+  "schema": "niron-purr-examples/0.1",
+  "items": [
+    {
+      "id": "hello_world",
+      "profiles": [
+        "fused-minimal",
+        "fused-keywords"
+      ],
+      "source": "flow main() -> u64 pure { yield 42; }",
+      "expected": {
+        "exit": 0,
+        "u64": 42
+      }
+    },
+    {
+      "id": "arithmetic",
+      "profiles": [
+        "fused-minimal",
+        "fused-keywords"
+      ],
+      "source": "flow main() -> u64 pure { yield 19 + 23; }",
+      "expected": {
+        "exit": 0,
+        "u64": 42
+      }
+    },
+    {
+      "id": "wrap_u64",
+      "profiles": [
+        "fused-minimal",
+        "fused-keywords"
+      ],
+      "source": "flow main() -> u64 pure { yield 18446744073709551615 + 2; }",
+      "expected": {
+        "exit": 0,
+        "u64": 1
+      }
+    },
+    {
+      "id": "comment",
+      "profiles": [
+        "fused-minimal",
+        "fused-keywords"
+      ],
+      "source": "flow main() -> u64 pure { yield 1 // comment\n + 2; }",
+      "expected": {
+        "exit": 0,
+        "u64": 3
+      }
+    },
+    {
+      "id": "literal_overflow",
+      "profiles": [
+        "fused-minimal",
+        "fused-keywords"
+      ],
+      "source": "flow main() -> u64 pure { yield 18446744073709551616; }",
+      "expected": {
+        "exit": 2
+      }
+    },
+    {
+      "id": "foreign_keyword",
+      "profiles": [
+        "fused-minimal",
+        "fused-keywords"
+      ],
+      "source": "fn main() -> u64 pure { yield 42; }",
+      "expected": {
+        "exit": 2
+      }
+    },
+    {
+      "id": "unsupported_mul",
+      "profiles": [
+        "fused-minimal",
+        "fused-keywords"
+      ],
+      "source": "flow main() -> u64 pure { yield 1 * 2; }",
+      "expected": {
+        "exit": 2
+      }
+    },
+    {
+      "id": "missing_semicolon",
+      "profiles": [
+        "fused-minimal",
+        "fused-keywords"
+      ],
+      "source": "flow main() -> u64 pure { yield 42 }",
+      "expected": {
+        "exit": 2
+      }
+    },
+    {
+      "id": "bark_start",
+      "profiles": [
+        "fused-keywords"
+      ],
+      "source": "flow main() -> u64 pure { bark; }",
+      "expected": {
+        "exit": 0,
+        "u64": 0
+      }
+    },
+    {
+      "id": "bark_value",
+      "profiles": [
+        "fused-keywords"
+      ],
+      "source": "flow main() -> u64 pure { bark 42; }",
+      "expected": {
+        "exit": 0,
+        "u64": 42
+      }
+    },
+    {
+      "id": "bark_accumulator",
+      "profiles": [
+        "fused-keywords"
+      ],
+      "source": "flow main() -> u64 pure { yield 5+1 bark; }",
+      "expected": {
+        "exit": 0,
+        "u64": 6
+      }
+    },
+    {
+      "id": "bark_override",
+      "profiles": [
+        "fused-keywords"
+      ],
+      "source": "flow main() -> u64 pure { yield 5+1 bark 42; }",
+      "expected": {
+        "exit": 0,
+        "u64": 42
+      }
+    },
+    {
+      "id": "bark_malformed",
+      "profiles": [
+        "fused-keywords"
+      ],
+      "source": "flow main() -> u64 pure { yield 5 bark +1; }",
+      "expected": {
+        "exit": 2
+      }
+    },
+    {
+      "id": "alias_next",
+      "profiles": [
+        "fused-keywords"
+      ],
+      "source": "flow main() -> u64 pure { next 42; }",
+      "expected": {
+        "exit": 0,
+        "u64": 42
+      }
+    },
+    {
+      "id": "minimal_rejects_next",
+      "profiles": [
+        "fused-minimal"
+      ],
+      "source": "flow main() -> u64 pure { next 42; }",
+      "expected": {
+        "exit": 2
+      }
+    },
+    {
+      "id": "alias_rtrn",
+      "profiles": [
+        "fused-keywords"
+      ],
+      "source": "flow main() -> u64 pure { rtrn 42; }",
+      "expected": {
+        "exit": 0,
+        "u64": 42
+      }
+    },
+    {
+      "id": "minimal_rejects_rtrn",
+      "profiles": [
+        "fused-minimal"
+      ],
+      "source": "flow main() -> u64 pure { rtrn 42; }",
+      "expected": {
+        "exit": 2
+      }
+    },
+    {
+      "id": "alias_cnt",
+      "profiles": [
+        "fused-keywords"
+      ],
+      "source": "flow main() -> u64 pure { cnt 42; }",
+      "expected": {
+        "exit": 0,
+        "u64": 42
+      }
+    },
+    {
+      "id": "minimal_rejects_cnt",
+      "profiles": [
+        "fused-minimal"
+      ],
+      "source": "flow main() -> u64 pure { cnt 42; }",
+      "expected": {
+        "exit": 2
+      }
+    },
+    {
+      "id": "alias_count",
+      "profiles": [
+        "fused-keywords"
+      ],
+      "source": "flow main() -> u64 pure { count 42; }",
+      "expected": {
+        "exit": 0,
+        "u64": 42
+      }
+    },
+    {
+      "id": "minimal_rejects_count",
+      "profiles": [
+        "fused-minimal"
+      ],
+      "source": "flow main() -> u64 pure { count 42; }",
+      "expected": {
+        "exit": 2
+      }
+    },
+    {
+      "id": "alias_cnt",
+      "profiles": [
+        "fused-keywords"
+      ],
+      "source": "flow main() -> u64 pure { cnt 42; }",
+      "expected": {
+        "exit": 0,
+        "u64": 42
+      }
+    },
+    {
+      "id": "minimal_rejects_cnt",
+      "profiles": [
+        "fused-minimal"
+      ],
+      "source": "flow main() -> u64 pure { cnt 42; }",
+      "expected": {
+        "exit": 2
+      }
+    }
+  ]
+}
