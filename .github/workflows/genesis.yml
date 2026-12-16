@@ -130,7 +130,7 @@ jobs:
         run: python tests/test_source_seed.py --output /tmp/crystal-output
       - name: Fused source differential tests
         if: matrix.target == 'x86_64-linux'
-        run: python tests/test_fused_source.py
+        run: python tests/test_fused_source.py --output /tmp/crystal-output
       - name: Upload generated cross-target programs
         if: matrix.target == 'x86_64-linux'
         uses: actions/upload-artifact@v4
@@ -170,6 +170,9 @@ jobs:
       - name: Source seed native ARM64 program
         if: matrix.target == 'aarch64-linux'
         run: python tests/test_source_seed.py --output crystal-output --execute-arm
+      - name: Fused source native ARM64 execution
+        if: matrix.target == 'aarch64-linux'
+        run: python tests/test_fused_source.py --execute-arm crystal-output
       - name: Crystal Direct D0 native execution
         run: python tests/test_crystal_direct.py --output crystal-output --execute ${{ matrix.target }}
       - name: Crystal Direct D1 native execution
