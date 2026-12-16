@@ -71,3 +71,11 @@
 При переносе ранних семантических алгоритмов не включать обязательные тики, глобальные фазы, tick-based memory reuse, runtime-дескрипторы эпох или исходные Rust/C99 backend. Адаптация выполняется в собственном IR и нативном инструментарии; см. docs/PROTOTYPE_PORT.md.
 
 Genesis maintains a standalone upstream repository. Import pinned reviewed revisions into genesis/ without mandatory network access or submodule initialization; compare native source/image blobs and rerun full CI. Historical decoder images stay in upstream history/.
+
+## Дополнительные правила для расширений
+
+- Следовать [дорожной карте](docs/DEVELOPMENT_ROADMAP.md). Рабочая база включает исторические кандидаты; не считать их каноном и не заменять ими машинные исходники без проверки.
+- BITE/BOLT: неизвестные бюджеты, некорректный move/close и непроверенный прогресс не принимаются; отличать статические события сертификата от runtime causal budget. Ветви с терминальным выходом не соединять как обычные CFG join.
+- WOOF/MEoW: версия формата, независимая проверка связи с машинным кодом, точная TCB и отказ на повреждённых входах; proof metadata не загружать в runtime по умолчанию. RUNE: ограниченный trace, внешние входы и решения планировщика; без обещаний физических таймингов.
+- PURR: генерировать карточки/примеры из реально поддерживаемого профиля; неизвестные проверки помечать unsupported; автоматические правки только при доказуемой безопасности. LLM и внешние инструменты не являются обязательной частью доверенной production chain.
+- Не трогать старый Niron-Lang; не переименовывать существующие wire/stage контракты без версионирования.
