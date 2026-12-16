@@ -125,6 +125,9 @@ jobs:
       - name: Crystal native Binder and D1 module emitter
         if: matrix.target == 'x86_64-linux'
         run: python tests/test_crystal_binder.py --output /tmp/crystal-output
+      - name: Native source seed S0 and offline Crystal
+        if: matrix.target == 'x86_64-linux'
+        run: python tests/test_source_seed.py --output /tmp/crystal-output
       - name: Upload generated cross-target programs
         if: matrix.target == 'x86_64-linux'
         uses: actions/upload-artifact@v4
@@ -161,6 +164,9 @@ jobs:
       - name: Crystal Binder native ARM64 programs
         if: matrix.target == 'aarch64-linux'
         run: python tests/test_crystal_binder.py --output crystal-output --execute-arm
+      - name: Source seed native ARM64 program
+        if: matrix.target == 'aarch64-linux'
+        run: python tests/test_source_seed.py --output crystal-output --execute-arm
       - name: Crystal Direct D0 native execution
         run: python tests/test_crystal_direct.py --output crystal-output --execute ${{ matrix.target }}
       - name: Crystal Direct D1 native execution
@@ -171,3 +177,4 @@ jobs:
         run: python tests/test_core_indexed.py --output crystal-output --execute ${{ matrix.target }}
       - name: Core T2 native indexed writes
         run: python tests/test_core_indexed_write.py --output crystal-output --execute ${{ matrix.target }}
+
