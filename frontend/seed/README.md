@@ -72,3 +72,16 @@ local-variable domains, then bounded control flow and verified resource
 joins. Extend the restricted parser until it can express a replacement
 frontend/compiler in Niron itself. Do not equate this example with
 self-hosting or claim that all compiler layers are written in Niron.
+
+## Experimental fused source-to-ELF path
+
+The independent fused candidate reuses its own immutable 120-byte ELF header, patches entry/ISA/segment sizes and explicitly clears DF. Local GNU as/objcopy builds measured 1075 -> 884 bytes (-191 B, 17.77%); SHA-256 `4a2c985ac66883682b058d36c5f3b5486bedaf84e115102bb66cfb25ed4831da`. No source grammar or output ELF change. It remains separate from the S0 → D1 → Crystal path; not yet a NAS0-native self-hosted compiler.
+
+The local x64 audit compared 3,592 cases against the prior executable and an independent Python grammar/ELF oracle: exact 137/144-byte outputs, all 256 bytes in five contexts for both targets, literal overflow, EOF, limits 4096/4097 and 1 MiB, actual fragmented input, /dev/full, native x64 execution. ARM output bytes checked locally; native ARM execution belongs to CI. Ptrace syscall injection was blocked by the local runtime, so injected EINTR/short-write tests are available but not claimed passed. 
+
+```sh
+python3 tests/test_fused_seed.py --hex frontend/seed/fused-x86_64-linux.hex
+# optional on supported hosts: --baseline /path/to/old-fused --inject
+```
+
+No aliases or bark grammar extensions in this optimization; define and test them independently against the typed source contract. Canonical HEX is audited by GNU as; a native NAS0 recipe remains a separate acceptance task.
