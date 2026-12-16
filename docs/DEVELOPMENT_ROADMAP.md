@@ -37,3 +37,7 @@ The baseline contains older proposed code, format sketches, illustrative outputs
 - Bounded profile: prove finite live memory including actual payloads, control-flow ownership on reachable paths, safe cancellation, deterministic definition of causal budget; reject unproven cases. Do not equate linearity with termination.
 - Publish runnable positive and rejected negative examples with actual diagnostics and recorded evidence. Marketing promises remain targets until verified.
 - Keep old Niron-Lang outside this migration.
+
+## Native machine IR and optimization research
+
+Keep G0 canonical/full-grammar and standalone, with separate measured candidates (HEX+LF seed, buffered scalar/SIMD, ordinary ELF/PE). Preserve contract and pin changes behind independent oracle and native target CI. No promised byte minimum or speedup without measurements. Crystal advances through a common typed IR, target-specific legalization/selection and explicit machine IR, mechanically verified emission and layout. Planned commands: `niron mir dump`, `niron mir emit --target=...`, `niron mir roundtrip`. Start with finite operands, registers and labels, mov/add/sub/cmp/branches and later ABI call/ret; preserve current D0/D1 wire contracts via adapters and check exact bytes. No mandatory external backend in self-hosting path. See the [complete baseline](NIRON_DEVELOPMENT_BASELINE.ru.md) for experiments and acceptance gates.
