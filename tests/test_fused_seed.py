@@ -77,7 +77,7 @@ def oracle(data, target, keywords=False):
         while pos < len(data) and data[pos] in b"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_":
             pos += 1
         kw = data[start:pos]
-        if kw not in ((b"yield", b"next", b"rtrn", b"cnt", b"count", b"cnt", b"bark") if keywords else (b"yield",)):
+        if kw not in ((b"yield", b"next", b"rtrn", b"cnt", b"count", b"bark") if keywords else (b"yield",)):
             raise ValueError
 
         def bark(value):
@@ -178,9 +178,13 @@ def main(args):
                 for s in (ch+valid, HEADER+ch+b"42; }", HEADER+b"42"+ch+b"; }",
                           valid+ch, b"//"+ch+b"\n"+valid):
                     check(s, target=target)
+        # A retired alias must be rejected in both profiles without emitting bytes.
+        for target in ("x", "a"):
+            check(b"flow main() -> u64 pure { " + bytes.fromhex("63756e74") + b" 42; }",
+                  2, target=target, compare=False)
         if args.keywords:
             for target in ("x", "a"):
-                for kw in (b"yield", b"next", b"rtrn", b"cnt", b"count", b"cnt"):
+                for kw in (b"yield", b"next", b"rtrn", b"cnt", b"count"):
                     for i in range(50):
                         a, b = rng.randrange(1 << 64), rng.randrange(1 << 64)
                         check(b"flow main() -> u64 pure { " + kw + b" " + str(a).encode() +

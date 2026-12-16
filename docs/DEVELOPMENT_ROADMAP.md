@@ -6,7 +6,9 @@ Status: agreed development direction, not implemented product guarantees. The [a
 
 This is the objective for the verified bounded profile: rejected programs include unknown/exceeded managed-memory budgets, illegal resource transfers, and tasks escaping their scope. No claim is made about system-wide OOM, arbitrary termination/deadlock freedom, native machine code safety without a sound binding, or physical deadlines without a platform timing model.
 
-| Planned subsystem | Meaning | Acceptance gate |
+The labels below are working internal names; prefer plain descriptions in public docs. No new acronym is required in the language syntax or CLI.
+
+| Working name | Meaning | Acceptance gate |
 |---|---|---|
 | BOLT | Bounded Ownership and Linear Tasks | Typed scope/spawn and bounded channels, compositional move/close, cancellation and scoped join; real positive/negative tests |
 | BITE | Budget Inference for Task Execution | Overflow-safe bounds for managed memory and causal steps, including stack, payloads, scheduler and cleanup; reject unknown bounds |
@@ -24,10 +26,10 @@ Additional goals: bounded error propagation (CAGE candidate), distributed bounde
 
 1. Preserve and compare G0, NAS, U0/U1, P/L, V/T, Crystal and frontend independent contracts and canonical bytes; measure executable sizes, stack/workspace and speed. Keep architecture/host targets explicit. The restricted [native source seed](../frontend/seed/README.md) is integrated in main; its source-to-ELF experiments do not establish self-hosting.
 2. Minimal native source frontend, unified typed IR, finite symbol/variable domains and verified control flow; no mandatory hosted compiler, assembler/linker or network after initial seed. Reproducible self-hosted generations; compare bytes under fixed inputs.
-3. BITE/BOLT and linear Result/match: CFG terminal edges vs joins, loop invariants, ownership transfer and physical-byte exclusivity, dynamic causal accounting distinct from V4 static event_count. A verifier extension must be explicitly versioned. No silently consumed resources. Test parse_pool and rejected use-after-move/leak/over-budget fixtures.
+3. Static resource budgets and structured concurrency, with linear Result/match: CFG terminal edges vs joins, loop invariants, ownership transfer and physical-byte exclusivity, dynamic causal accounting distinct from V4 static event_count. A verifier extension must be explicitly versioned. No silently consumed resources. Test parse_pool and rejected use-after-move/leak/over-budget fixtures.
 4. [PURR v0.1 reference data](../tools/purr/README.md) provides the actual supported seed grammar, advisory anchors and checked examples; full check/fix must use the real parser/typechecker. Treat semantic changes, signedness, mutability, visibility and comments as review-only unless proven safe. No mandatory LLM in the trusted toolchain. Preserve fmt/build/test/verify/replay ergonomic commands.
-5. RUNE trace and MEoW/WOOF executable evidence: fix draft layouts, lengths, IDs, validate untrusted encodings, define TCB and artifact binding. Hashes alone are not semantic proofs. Separate compile replay and runtime replay.
-6. PALC/RIFT/distributed channels/bounded error propagation; physical WCET only for modelled target/platform. No assertions of network latency, progress, novelty or certifications without evidence.
+5. Causal replay and independently checked executable evidence: fix draft layouts, lengths, IDs, validate untrusted encodings, define TCB and artifact binding. Hashes alone are not semantic proofs. Separate compile replay and runtime replay.
+6. Linear protocols, resource handover, distributed channels and bounded error propagation; physical WCET only for modelled target/platform. No assertions of network latency, progress, novelty or certifications without evidence.
 
 The baseline contains older proposed code, format sketches, illustrative outputs and contradictions; do not copy them as validated implementation. No requirement to make proof metadata part of runtime or to change existing wire formats prior to reviewed contracts.
 

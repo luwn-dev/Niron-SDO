@@ -88,9 +88,9 @@ No aliases or bark grammar extensions in this optimization; define and test them
 
 ### Independent keyword profile (experimental)
 
-`fused-keywords-x86_64-linux.S` and its HEX preserve the 884-byte minimal profile separately. The extended image is 1074 B (SHA-256 `81e46455ea01bdcd0b1e5a9417e6849fc6fa6e478910eafed2def0646b19e4ef`), still one byte smaller than the original 1075 B baseline. In this **closed u64 seed only**, `yield/next/rtrn/cnt/count/cnt` set the expression result; `bark;` returns zero at start or the accumulator after an expression, `bark N;` returns the explicit decimal u64. No further expression or statement after bark. This does not fix the eventual full language semantics of counters or break in nested control flow. S0 and the original grammar remain independent.
+`fused-keywords-x86_64-linux.S` and its HEX preserve the 884-byte minimal profile separately. The extended image is 1069 B (SHA-256 `83fadf9489bd3e896d4dffe54da6e1ee860fa086fcf49672ad37868caf2f92a5`), six bytes smaller than the original 1075 B baseline. Use `yield` in canonical examples. In this **closed u64 seed only**, `yield/next/rtrn/cnt/count` set the expression result; `bark;` returns zero at start or the accumulator after an expression, `bark N;` returns the explicit decimal u64. No further expression or statement after bark. The full language design distinguishes `bark` (early flow return) from `break` (exit the innermost loop); `break` is not implemented in the closed seed. Counter semantics in the full language remain open. S0 and the original grammar remain independent.
 
-Local: 4,270 exact oracle and differential cases (3,592 legacy cases and 678 new cases), native x64 execution, boundary/fragmented pipe and /dev/full. No native ARM execution of this new profile locally or injected I/O due ptrace restriction. Run:
+Local: 4,164 exact oracle cases (3,594 minimal-profile cases and 570 additional cases), native x64 execution, boundary/fragmented pipe and /dev/full. No native ARM execution of this new profile locally or injected I/O due ptrace restriction. Run:
 
 ```sh
 python3 tests/test_fused_seed.py --source frontend/seed/fused-keywords-x86_64-linux.S --hex frontend/seed/fused-keywords-x86_64-linux.hex --keywords

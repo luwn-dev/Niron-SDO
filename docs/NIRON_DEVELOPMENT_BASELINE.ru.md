@@ -10,7 +10,7 @@
 - Сохранить независимые стадии и форматы до подтверждения паритета. Для оптимизаций измерять размер конечного образа и скорость; не сравнивать размер .S с размером исполняемого бинарника.
 - Сохранить Linux x86-64/AArch64 и существующие Windows x64 пути; не объявлять отсутствующее в локальном комплекте отсутствующим в каноническом репозитории.
 - Язык Niron-Lang ранее был отложен; не менять этот репозиторий без отдельного решения пользователя. Упоминание Cranelift — предложение дорожной карты, не основание объявлять интеграцию реализованной или зависимость обязательной в bootstrap.
-- Сохранить старый синтаксис: yield; next/rtrn — алиасы возврата значения. cnt/count/cnt — синонимы счётчика; в минимальном bootstrap-кандидате устанавливают возвращаемое значение. bark — break / ранний выход, не простой алиас yield в полном языке. Семантика вложенных циклов, flow, scope и ошибок требует отдельного формального контракта, чтобы избежать неоднозначности.
+- Сохранить старый синтаксис: yield; next/rtrn — алиасы возврата значения. cnt/count — синонимы счётчика; в минимальном bootstrap-кандидате устанавливают возвращаемое значение. bark — ранний возврат из flow, не простой алиас yield в полном языке. Семантика вложенных циклов, flow, scope и ошибок требует отдельного формального контракта, чтобы избежать неоднозначности.
 
 ## 2. Инвентарь полученных вручную текстов (не аудит текущего Git)
 
@@ -35,7 +35,7 @@
 - Переиспользовать 120-байтный ELF64 заголовок самого компилятора (image:) вместо 2 самостоятельных заголовков. Копирование rep movsb; cld при входе.
 - e_machine +18: x64=62, AArch64=183; e_entry +24 = 0x400078; p_filesz +96 и p_memsz +104 = 137 либо 144. x64 код 17 B, непосредственное u64 по +122; ARM64 код+literal 24 B, u64 по +136.
 - Не нарушать существующий вывод 137 B x64 / 144 B ARM64, предельный ввод 4096 B, отказ на 4097, decimal overflow, обработку EOF, EINTR, short read/write, коды выхода 0/1/2/3.
-- Первый присланный вариант принимал yield|next|rtrn|cnt|cnt|bark как алиасы, не содержал count; это устаревшая трактовка. В приложении A — уточнённый кандидат с count и отдельной веткой bark. Оба непроверенные; сравнить с оригиналом и между собой. Первый вариант оценивал 850 B против 1075 B; уточнённый ~990 B. Оценки не являются измерениями.
+- Первый присланный вариант принимал yield|next|rtrn|cnt|bark как алиасы, не содержал count; это устаревшая трактовка. В приложении A — уточнённый кандидат с count и отдельной веткой bark. Оба непроверенные; сравнить с оригиналом и между собой. Первый вариант оценивал 850 B против 1075 B; уточнённый ~990 B. Оценки не являются измерениями.
 - Не использовать размер целого файла, полученного обычным ld, как размер плоского ELF без проверки способа извлечения .text/сборки по каноническому build recipe.
 - Проверки: собрать GNU as/ld или штатной процедурой; побайтный diff и SHA-256 против канона; запустить обе архитектуры (ARM64 нативно либо эмуляция); positive/negative, все 256 возможных байтов, нечётные порции ввода, EINTR, короткая запись, границы 4096/4097, ввод 1 МиБ (ожидаемый отказ по контракту). Сравнивать также stderr/exit и отсутствие частичного вывода на ошибке, если это гарантирует оригинальный контракт.
 
@@ -67,7 +67,7 @@
 
 ## 5. BNF (присланный дизайн; не утверждённая каноническая грамматика)
 
-Блоковые формы без ;, простые формы с ;. Сохранение yield/next/rtrn/cnt/count/cnt и отдельной bark. Вложенный scope допустим только внутри flow. spawn — выражение; scope attrs — расширяемые. Синтаксис требуется согласовать с манифестом и семантикой (особенно chan ... as name, таймаут, unit, break).
+Блоковые формы без ;, простые формы с ;. Сохранение yield/next/rtrn/cnt/count и отдельной bark. Вложенный scope допустим только внутри flow. spawn — выражение; scope attrs — расширяемые. Синтаксис требуется согласовать с манифестом и семантикой (особенно chan ... as name, таймаут, unit, break).
 
 ```bnf
 program      ::= item* EOF
@@ -105,7 +105,7 @@ pattern      ::= "_" | literal | IDENT ("(" pattern ("," pattern)* ")")?
 scope_stmt   ::= "scope" scope_attr* block
 scope_attr   ::= IDENT "=" expr
 return_stmt  ::= yield_kw expr? ";" | "bark" expr? ";"
-yield_kw     ::= "yield" | "next" | "rtrn" | "cnt" | "count" | "cnt"
+yield_kw     ::= "yield" | "next" | "rtrn" | "cnt" | "count"
 break_stmt   ::= "break" ";"
 
 expr         ::= or_expr ("?")?
@@ -178,7 +178,7 @@ literal      ::= INT | STRING | "true" | "false"
 6. Простое потребление endpoint не доказывает termination, отсутствие deadlock, прогресс и справедливость. Отмена scope должна реально завершать детей и освобождать области на всех путях.
 7. Causal event count в статическом сертификате не тождественен runtime причинному бюджету; параллельность может менять порядок событий. Уточнить 4D семантику и доказуемую воспроизводимость.
 8. BNF и примеры расходятся: нет chan ... as name, causal_steps, char literal, unit expression (), bark как expression, drop; ? расположен на expr, а не postfix; двусмысленность match_stmt/match_expr и нескольких форм type. Проверить без добавления новых ключевых слов до stage2.
-9. cnt/count/cnt и bark имеют разные трактовки между черновиками. Уточнить полноценную семантику счётчика и break/ранний return; не превращать лексические алиасы seed в контракт всего языка.
+9. cnt/count и bark имеют разные трактовки между черновиками. Уточнить полноценную семантику счётчика и break/ранний return; не превращать лексические алиасы seed в контракт всего языка.
 
 ## 7. niron fmt: контракт и прототип
 Полный нормативный проект форматирования в приложении B. Первый прототип asm v0 из сообщения пользователя сохранён в разделе 8. Он не проверен, не является готовым AST-форматтером.
@@ -471,7 +471,7 @@ end:
 ---
 
 # Приложение A. Исходный приложенный текст — уточнённый fused-кандидат (целиком)
-Понял: `cnt`/`count`/`cnt` — синонимы (счётчик), `bark` — `break`. Уточнил также `next`/`rtrn` как синонимы `yield` (возврат значения), `bark` — досрочный выход.
+Понял: `cnt`/`count` — синонимы (счётчик), `bark` — ранний возврат. Уточнил также `next`/`rtrn` как синонимы `yield` (возврат значения), `bark` — досрочный выход.
 
 Ниже — исправленный `frontend/seed/fused-x86_64-linux.S`. Убирает дублирование двух 120-байтных ELF-заголовков (использует `image:` компилятора как шаблон), патчит `e_machine`/`e_entry`/`p_filesz`/`p_memsz`, добавляет `cld`, новые ключевые слова, сохраняя `yield` и байтовую идентичность выходных ELF 137/144 Б для старых входов (по анализу — не проверено исполнением).
 
@@ -479,8 +479,8 @@ end:
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Reduced frontend: reuses compiler's own ELF64 header (image:) as output
  * template for both targets. Patches e_machine, e_entry, p_filesz, p_memsz.
- * Adds cld (DF safety) and keywords yield/next/rtrn/cnt/count/cnt/bark.
- * bark = break (early return); cnt/count/cnt = counter (yield synonym).
+ * Adds cld (DF safety) and keywords yield/next/rtrn/cnt/count/bark.
+ * bark = early return; cnt/count = counter (yield synonym).
  * No hosted runtime, no heap, no libc. UNTESTED — assemble and verify. */
 .intel_syntax noprefix
 .text
@@ -563,10 +563,6 @@ parse:
     test eax,eax
     jnz got_val_kw
     lea rdi,[rip+t_count]
-    call expect_word_soft
-    test eax,eax
-    jnz got_val_kw
-    lea rdi,[rip+t_cnt]
     call expect_word_soft
     test eax,eax
     jnz got_val_kw
@@ -836,7 +832,6 @@ t_next:  .asciz "next"
 t_rtrn:  .asciz "rtrn"
 t_cnt:   .asciz "cnt"
 t_count: .asciz "count"
-t_cnt:  .asciz "cnt"
 t_bark:  .asciz "bark"
 t_end:   .asciz "}"
 x64_code:
@@ -859,13 +854,13 @@ end:
 | ELF-шаблоны в исходнике | `output_image` (137 Б) + `arm_image` (144 Б) = **281 Б дублей** | Один 120-байтный `image:` (свой заголовок) + ~17/24 Б кода |
 | Патч заголовка | Заранее зашитые `e_entry`/`p_filesz`/`p_memsz` | Явные патчи `[r12+24]`, `[r12+96..104]`, `[r12+18]` (ARM `e_machine`) |
 | `cld` | Отсутствовал | Добавлен в `entry:` |
-| Ключевые слова | `yield` | `yield`, `next`, `rtrn`, `cnt`, `count`, `cnt` (синонимы) + `bark` (break) |
+| Ключевые слова | `yield` | `yield`, `next`, `rtrn`, `cnt`, `count` (синонимы) + `bark` (early return) |
 | Байтовая идентичность | — | Сохранена для `yield N +/- M*` (проверено анализом смещений, **не прогоном**) |
 | Размер исходника | 1075 Б | Ожидается ~990 Б (точное — после `as`/`ld`) |
 
 ## Семантика новых ключевых слов
 
-- `yield N`, `next N`, `rtrn N`, `cnt N`, `count N`, `cnt N` — все устанавливают `rbx = N`, затем expression loop.
+- `yield N`, `next N`, `rtrn N`, `cnt N`, `count N` — все устанавливают `rbx = N`, затем expression loop.
 - `bark;` в начале — возврат **0**.
 - `bark N;` — возврат **N**.
 - `bark;` в середине expression — возврат **текущего** `rbx` (результат до `bark`).
@@ -884,7 +879,7 @@ end:
    printf 'flow main() -> u64 pure { yield 42 +1 -2; }' | ./f a | sha256sum
    ```
    Ожидаемые 137 Б x64 / 144 Б ARM64 (и `sha256` должны совпасть со старым `f`).
-3. Новые ключевые слова: `flow main() -> u64 pure { next 5 +1; }` → 6; `{ cnt 7; }` → 7; `{ count 7; }` → 7; `{ cnt 7; }` → 7; `{ rtrn 42; }` → 42; `{ bark; }` → 0; `{ bark 42; }` → 42; `{ yield 5 +1 bark; }` → 6; `{ yield 5 +1 bark 42; }` → 42.
+3. Новые ключевые слова: `flow main() -> u64 pure { next 5 +1; }` → 6; `{ cnt 7; }` → 7; `{ count 7; }` → 7; `{ rtrn 42; }` → 42; `{ bark; }` → 0; `{ bark 42; }` → 42; `{ yield 5 +1 bark; }` → 6; `{ yield 5 +1 bark 42; }` → 42.
 4. Отрицательные: `{ yield -5; }`, `{ barking 42; }`, `{ yield 42 }` (без `;`), `{ yield 5 bark +1; }` — все `exit 2`.
 5. Нечётные потоки, EINTR, short write, границы 4096/4097, 1 МиБ — как в вашем общем чек-листе.
 
@@ -1066,7 +1061,7 @@ enum Result[T, E] { ok(T), err(E) }
 - `bark v;` → **ошибка компиляции** (нужно явно `ok(...)`/`err(...)`)
 - `bark;` (голое) → допустимо только если `T = unit`; иначе ошибка компиляции
 
-Для не-`Result` возвратов — всё как было. Ключевые слова `yield`/`next`/`rtrn`/`cnt`/`count`/`cnt` остаются синонимами возврата значения.
+Для не-`Result` возвратов — всё как было. Ключевые слова `yield`/`next`/`rtrn`/`cnt`/`count` остаются синонимами возврата значения.
 
 ### `match` по `Result`
 
@@ -1678,7 +1673,7 @@ CONTROL FLOW
 - block: { ... }
 
 RETURN / BREAK
-- yield expr; | next expr; | rtrn expr; | cnt expr; | count expr; | cnt expr;
+- yield expr; | next expr; | rtrn expr; | cnt expr; | count expr;
 - bark; # unit
 - bark N; # non-Result
 - bark ok(v); / bark err(e); # Result
@@ -1903,7 +1898,7 @@ CONTROL FLOW
 - block: { ... }
 
 RETURN / BREAK
-- yield e | next e | rtrn e | cnt e | count e | cnt e;    # synonyms; return e
+- yield e | next e | rtrn e | cnt e | count e;    # synonyms; return e
 - bark;           # early return (unit flows only)
 - bark N;         # early return N (non-Result flows)
 - bark ok(v);     # early return Ok(v) (Result flows)
@@ -1959,7 +1954,7 @@ Need more? `niron lark examples <topic>` or `niron lark anchor <keyword>`.
 {"from":"let mut","to":"var","conf":"high","fix":true,"kind":"kw","note":"All Niron `var` bindings are mutable."}
 {"from":"mut","to":"","conf":"high","fix":true,"kind":"kw","note":"No `mut`; use `var`."}
 {"from":"use","to":"import","conf":"high","fix":true,"kind":"kw","note":"Imports are `import \"path\";`."}
-{"from":"return","to":"yield","conf":"high","fix":true,"kind":"kw","note":"Synonym set: yield/next/rtrn/cnt/count/cnt. Use `yield`."}
+{"from":"return","to":"yield","conf":"high","fix":true,"kind":"kw","note":"Synonym set: yield/next/rtrn/cnt/count. Use `yield`."}
 {"from":"struct","to":"enum","conf":"low","fix":false,"kind":"kw","note":"Niron has sum types (`enum`) only; use enum with one variant for product types."}
 {"from":"impl","to":"","conf":"low","fix":false,"kind":"kw","note":"No methods on types; use free `flow`s."}
 {"from":"trait","to":"enum","conf":"low","fix":false,"kind":"kw","note":"No traits; use enum + match or a Result-like convention."}
@@ -2023,7 +2018,7 @@ Need more? `niron lark examples <topic>` or `niron lark anchor <keyword>`.
       "tags": ["basics"],
       "description": "Smallest valid flow.",
       "code": "flow main() -> u64 pure { yield 42; }",
-      "notes": ["yield can be next/rtrn/cnt/count/cnt — all synonyms."],
+      "notes": ["yield can be next/rtrn/cnt/count — all synonyms."],
       "mistakes": ["using `fn` → E-SYN-FOREIGN", "omitting `;` after yield → E-SYN-001"]
     },
     {
@@ -2157,8 +2152,8 @@ Need more? `niron lark examples <topic>` or `niron lark anchor <keyword>`.
     {
       "id": "return_synonyms",
       "tags": ["basics"],
-      "description": "yield / next / rtrn / cnt / count / cnt are all synonyms.",
-      "code": "flow a() -> u64 pure { yield 1; }\nflow b() -> u64 pure { next 1; }\nflow c() -> u64 pure { rtrn 1; }\nflow d() -> u64 pure { cnt 1; }\nflow e() -> u64 pure { count 1; }\nflow f() -> u64 pure { cnt 1; }",
+      "description": "yield / next / rtrn / cnt / count are all synonyms.",
+      "code": "flow a() -> u64 pure { yield 1; }\nflow b() -> u64 pure { next 1; }\nflow c() -> u64 pure { rtrn 1; }\nflow d() -> u64 pure { cnt 1; }\nflow e() -> u64 pure { count 1; }",
       "notes": ["All equivalent. `yield` is canonical."],
       "mistakes": ["using `return` → E-SYN-FOREIGN (use yield)"]
     },
@@ -2653,8 +2648,8 @@ niron herald  ./...             # docs
 
 - В main слиты SDO #6 (native source seed), Genesis #10 (компактные кандидаты G0 и U1 Windows), NiCE #15 (CLI и checked encode/decode), NiCE #16 (bounded-window rANS research). Bootstrap: актуальные PR уже слиты; старый Niron-Lang не изменён. Архивные ветки сохранены. Канонические bootstrap-пины не заменены экспериментальными кандидатами.
 - SDO: исходник S0 (797 Б) сохранён. Fused frontend: 1075 → 884 Б, −191 Б (17,77%); SHA-256 4a2c985ac66883682b058d36c5f3b5486bedaf84e115102bb66cfb25ed4831da. Копируется собственный ELF64-заголовок; cld, точные поля entry/machine/filesz/memsz. Размеры выходов прежние: x64 137 Б, ARM64 144 Б. 3592 локальных дифференциальных/оракульных случая; x64 запуск, fragmented pipe и /dev/full. ARM-выход сравнивался побайтово; ARM native и инъекции EINTR/short write локально не проверены (ptrace недоступен).
-- Отдельный расширенный fused-профиль: 1074 Б, SHA-256 81e46455ea01bdcd0b1e5a9417e6849fc6fa6e478910eafed2def0646b19e4ef; 4270 случаев. Поддержка yield/next/rtrn/cnt/count/cnt, bark в ограниченной семантике bootstrap. Не полноценный surface typechecker.
-- PURR v0.1: офлайн Python-прототип данных card/anchors/anchor/examples, 54 якоря (без автоматических семантически неоднозначных правок), 23 примера, 62 проверки. Не зависимость native bootstrap и не готовый assist check/fix/translate.
+- Отдельный расширенный fused-профиль: 1069 Б, SHA-256 83fadf9489bd3e896d4dffe54da6e1ee860fa086fcf49672ad37868caf2f92a5; 4164 случая. Поддержка yield/next/rtrn/cnt/count, bark в ограниченной семантике bootstrap. Не полноценный surface typechecker.
+- PURR v0.1: офлайн Python-прототип данных card/anchors/anchor/examples, 54 якоря (без автоматических семантически неоднозначных правок), 21 пример, 58 проверок. Не зависимость native bootstrap и не готовый assist check/fix/translate.
 - Genesis: канонический G0 250 Б (x64), 376 Б (ARM64); отдельные совместимые кандидаты 242/344 Б; U1 Windows экспериментальный 2048 против 5120 Б. Genesis Fast 319 Б, SSE2 SIMD 628 Б уже реализованы до этого дополнения. Новый отдельный HEX+LF кандидат: **222 Б**, обычный ELF64 с 120 Б заголовков, без перекрытий; SHA-256 4bbab032342907956c9dbea1156567374d92fadaf436928835b7722589fbe712. Только hex и LF, не заменяет полную грамматику; 1170 независимых проверок + самовоспроизведение + /dev/full. SHA исходных канонических образов не меняли.
 
 Замер x64 на виртуализированном AMD EPYC 9V74, median 3, subprocess pipes с проверкой всех выходных байтов, 2 МиБ HEX → 1 МиБ binary, MB/s по входу: canonical 2,89; HEX+LF 2,92; Fast 138,56; SSE2 414,71. Это соответственно ~48× и ~143× относительно canonical на данном прогоне, а не универсальная гарантия. Ускорение не означает аналогичное сжатие произвольных данных.
@@ -2667,3 +2662,7 @@ niron herald  ./...             # docs
 4. Crystal: выделить явные AIR-like typed IR → target legalization/selection → machine IR → byte emission → ELF/PE/layout. Machine IR target-specific, общий typed IR независим от ISA; D0/D1 существующие контракты сохранять, адаптер сначала на ограниченном наборе. Текстовый dump, версионированный бинарный wire, проверка типов operands, finite reg/label domains, branch fixups, roundtrip exact bytes, independent verifier. CLI план: mir dump / emit (с явной целью) / roundtrip; не реализованы. Распределение регистров, ABI/call/ret, overflow, branches, relocations, bounded memory, error statuses отдельные gates. Не добавлять LLVM или hosted backend как обязательную часть bootstrap; G0 остаётся HEX-декодером, а не линкером или компилятором. Сначала прямое нативное codegen для достаточного self-hosting subset; далее BITE/BOLT и прочие roadmap-компоненты.
 5. Непроверенный форматтер v0 не включён в main: отсутствует полноценная проверка output cap, проблемы с partial write, строками и идемпотентностью. Следующий шаг — исправленный лексер/форматтер и проверка token preservation и идемпотентности; не менять V4 opcode 9/стабильный wire без версии и доказательства соответствия. RUNE, MEoW, WOOF, BOLT, BITE, RIFT, PALC, Quill и PURR full остаются этапами разработки, не готовыми гарантиями.
 
+
+## Решение по именованию и грамматике
+
+Удалён нежелательный алиас из актуального frontend и справочника; оставшиеся нейтральные алиасы поддерживаются экспериментальным seed, но основной пример использует только `yield`. `bark` — ранний возврат из flow; `break` — выход из ближайшего цикла в проектируемом полном языке. Закрытый seed не реализует циклы. Имена технологий сохраняются в словаре дорожной карты; публичные README и манифест используют понятные функциональные описания. G0 Minimal — доверенный seed; Fast и SIMD — отдельные кодеки, с фиксированным in-place стековым буфером 4096 Б. Замер 138,56/414,71 MB/s — по входному ASCII HEX, включает pipe/process overhead; не сравнительный benchmark Zstd. Расширенный frontend 1069 Б (−5 Б), 4164 проверки; минимальный 884 Б, 3594 проверки; PURR 21 пример, 58 проверок. В тесте удалённая форма обязана отклоняться обоими профилями без выходных байтов. История Git не переписывается.

@@ -78,7 +78,7 @@
       "to": "yield",
       "conf": "high",
       "kind": "kw",
-      "note": "Synonym set: yield/next/rtrn/cnt/count/cnt. Use `yield`.",
+      "note": "Synonym set: yield/next/rtrn/cnt/count. Use `yield`.",
       "source_proposed_fix": true,
       "fix": false,
       "status": "advisory; requires context and semantic review"

@@ -67,7 +67,7 @@ parse:
     # Accept the closed-source aliases; bark remains an explicit early exit.
     call skip
     lea rdi,[rip+t_yield]
-    mov edx,7
+    mov edx,6
 keyword_retry:
     mov r9,rsi
 keyword_loop:
@@ -316,7 +316,6 @@ t_next: .asciz "next"
 t_rtrn: .asciz "rtrn"
 t_cnt: .asciz "cnt"
 t_count: .asciz "count"
-t_cnt: .asciz "cnt"
 t_bark: .asciz "bark"
 t_end: .asciz "}"
 output_entry:

@@ -2,7 +2,7 @@ NIRON PURR — grammar card v0.1 (experimental source seeds only)
 
 PROFILES
 fused-minimal: flow main() -> u64 pure { yield expression; }
-fused-keywords: same, with value keywords yield/next/rtrn/cnt/count/cnt.
+fused-keywords: same, with value keywords yield/next/rtrn/cnt/count.
 Both accept one closed pure flow; no variables, user functions, types,
 channels, loop, scope, match, Result, imports, or general compiler yet.
 

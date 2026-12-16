@@ -75,9 +75,9 @@ echo $?
 
 This is a first source program, not a self-hosting general compiler.
 
-## PURR reference data
+## Developer reference data
 
-[Experimental PURR v0.1](tools/purr/README.md): actual closed-source grammar card, suggestion-only anchors and tested examples. Optional offline reference CLI, not a complete language assistant or production dependency.
+[Experimental grammar reference (PURR v0.1)](tools/purr/README.md): actual closed-source grammar card, suggestion-only anchors and tested examples. Optional offline reference CLI, not a complete language assistant or production dependency.
 
 ## Boundaries and reference
 
@@ -91,3 +91,7 @@ The current binary IR covers restricted subsets, not the full SDO ownership/type
 
 [Apache License 2.0](LICENSE). The pinned Genesis code is distributed under the same license ([copy](genesis/LICENSE)); this license overlay does not change the pinned machine sources.
 
+
+## Naming and syntax
+
+Niron is the language; SDO is its ownership model; Genesis, Crystal and NiCE are toolchain/encoding names. Other subsystem names are internal roadmap labels, not required vocabulary. Prefer ordinary descriptions in user-facing docs and `yield` for normal flow results. In the proposed full language, `bark` returns early from a flow; `break` exits a loop. The experimental seed supports only its documented closed subset. See the [roadmap glossary](docs/DEVELOPMENT_ROADMAP.md).

@@ -230,27 +230,6 @@
       "expected": {
         "exit": 2
       }
-    },
-    {
-      "id": "alias_cnt",
-      "profiles": [
-        "fused-keywords"
-      ],
-      "source": "flow main() -> u64 pure { cnt 42; }",
-      "expected": {
-        "exit": 0,
-        "u64": 42
-      }
-    },
-    {
-      "id": "minimal_rejects_cnt",
-      "profiles": [
-        "fused-minimal"
-      ],
-      "source": "flow main() -> u64 pure { cnt 42; }",
-      "expected": {
-        "exit": 2
-      }
     }
   ]
 }
