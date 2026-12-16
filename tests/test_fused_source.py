@@ -1,6 +1,7 @@
 """Experimental fused frontend checks; run on Linux x86-64 with binutils."""
 from pathlib import Path
 import random
+import sys
 import struct
 import subprocess as sp
 import tempfile
@@ -10,6 +11,13 @@ HEADER = b"flow main() -> u64 pure { yield "
 MASK = (1 << 64) - 1
 
 def main():
+    if len(sys.argv) == 3 and sys.argv[1] == '--execute-arm':
+        for app in Path(sys.argv[2]).glob('fused-arm-*'):
+            app.chmod(0o755)
+            assert sp.run([str(app)]).returncode == int(app.name.split('-')[-1])
+        assert len(list(Path(sys.argv[2]).glob('fused-arm-*'))) == 256
+        print('256 native fused ARM64 programs passed')
+        return
     with tempfile.TemporaryDirectory() as d:
         p = Path(d)
         obj = p / "fused.o"
@@ -40,6 +48,12 @@ def main():
                     app.write_bytes(image)
                     app.chmod(0o755)
                     assert sp.run([str(app)]).returncode == value & 255
+        if len(sys.argv) == 3 and sys.argv[1] == '--output':
+            out = Path(sys.argv[2])
+            out.mkdir(parents=True, exist_ok=True)
+            for value in range(256):
+                source = HEADER + str((1 << 64)-1).encode() + b"+" + str(value+1).encode() + b"; }"
+                (out / f"fused-arm-{value}").write_bytes(sp.check_output([str(exe), "a"], input=source))
         good = HEADER + b"1; }"
         for data, code in ((good+b" "*(4096-len(good)),0),(good+b" "*(4097-len(good)),3),(HEADER+b"18446744073709551616; }",2),(HEADER+b"1/2; }",2),(good+b"x",2),(b"",2)):
             for target in ("x","a"):
