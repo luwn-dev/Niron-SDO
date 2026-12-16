@@ -75,6 +75,15 @@ echo $?
 
 This is a first source program, not a self-hosting general compiler.
 
+## Experimental typed source
+
+The separate [typed frontend](frontend/typed/README.md) compiles [local u64 declarations](examples/typed42.nir) to a versioned target-neutral typed stream. An [independent native checker/folder](crystal/typed_ir/README.md) validates and lowers this closed pure subset to D1. Both stages reproduce through G0/NAS0; the offline Crystal driver generates Linux x64 and ARM64 ELF. Runtime mutation, branches, general ownership checking and self-hosting remain future work.
+
+```sh
+sh frontend/typed/compile.sh x ./g0 examples/typed42.nir app
+./app
+```
+
 ## Developer reference data
 
 [Experimental grammar reference (PURR v0.1)](tools/purr/README.md): actual closed-source grammar card, suggestion-only anchors and tested examples. Optional offline reference CLI, not a complete language assistant or production dependency.

@@ -95,3 +95,5 @@ Local: 4,164 exact oracle cases (3,594 minimal-profile cases and 570 additional 
 ```sh
 python3 tests/test_fused_seed.py --source frontend/seed/fused-keywords-x86_64-linux.S --hex frontend/seed/fused-keywords-x86_64-linux.hex --keywords
 ```
+
+The separate [typed frontend](../typed/README.md) now supports single-initialization local u64 declarations via a versioned typed IR. S0 and both fused profiles remain unchanged.

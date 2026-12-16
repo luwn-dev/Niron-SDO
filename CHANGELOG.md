@@ -41,3 +41,5 @@
 - Genesis Fusion integration fixture: pinned P0/L1/L0, native D1 callee, actual Crystal streaming ELF, cross-module ABS64/REL32/ARM BL and >64 KiB images; x64 and ARM64 execution checks. General verified module emitter remains pending.
 
 - Crystal B0/E0: native 1816-byte fixed-base ELF bridge, D1 leaf module emission, checked manifest/section binding, pinned Genesis P1/P2 and transactional offline driver. Restricted x64/AArch64 ELF profile, not general verified IR lowering.
+
+- Новый экспериментальный frontend локальных u64 (1236 Б) и независимый native NIR1 checker/folder (567 Б); воспроизводимы G0/NAS0. 1554 source и 5242 wire oracle checks, полная офлайн-сборка Crystal, запуск x64 и сохранение результата при ошибке. ARM64 — кросс-генерация и CI. Существующие S0/D1 без изменений.

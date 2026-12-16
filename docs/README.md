@@ -2,6 +2,7 @@
 
 | Раздел | Содержание |
 |---|---|
+| [Типизированный frontend](../frontend/typed/README.md) | Локальные u64, независимый от ISA typed IR и нативный адаптер D1 |
 | [PURR v0.1](../tools/purr/README.md) | Карточка действующего подмножества, подсказки и проверенные примеры |
 | [Дорожная карта](DEVELOPMENT_ROADMAP.md) | Самохостинг, BOLT/BITE, RUNE, WOOF/MEoW, PURR, PALC, RIFT, Quill и критерии приёмки |
 | [Рабочая база](NIRON_DEVELOPMENT_BASELINE.ru.md) | Полный журнал требований, кандидатов и аудита |

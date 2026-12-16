@@ -17,3 +17,5 @@ python3 tests/test_purr_data.py
 ```
 
 Local test: 54 advisory anchors, 21 examples, 58 native compiler/output oracle checks. Future semantic check, structured diagnostics, safe fix and translate require the verified parser/typechecker; do not infer them from these data. Native port follows the self-hosted toolchain.
+
+The separate [typed u64 frontend](../../frontend/typed/README.md) has its own grammar and is not yet a PURR profile. Do not mix syntax between profiles.

@@ -137,6 +137,9 @@ jobs:
       - name: Fused keyword profile and early exit regression
         if: matrix.target == 'x86_64-linux'
         run: python tests/test_fused_seed.py --source frontend/seed/fused-keywords-x86_64-linux.S --hex frontend/seed/fused-keywords-x86_64-linux.hex --keywords
+      - name: Native typed source and verified closed IR lowering
+        if: matrix.target == 'x86_64-linux'
+        run: python tests/test_typed_frontend.py --output /tmp/crystal-output
       - name: PURR actual seed grammar fixtures
         if: matrix.target == 'x86_64-linux'
         run: python tests/test_purr_data.py
@@ -182,6 +185,9 @@ jobs:
       - name: Fused source native ARM64 execution
         if: matrix.target == 'aarch64-linux'
         run: python tests/test_fused_source.py --execute-arm crystal-output
+      - name: Typed frontend native ARM64 program execution
+        if: matrix.target == 'aarch64-linux'
+        run: python tests/test_typed_frontend.py --output crystal-output --execute-arm
       - name: Crystal Direct D0 native execution
         run: python tests/test_crystal_direct.py --output crystal-output --execute ${{ matrix.target }}
       - name: Crystal Direct D1 native execution
