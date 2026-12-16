@@ -29,7 +29,7 @@ def elf(target, value):
     return hdr + phdr + code
 
 
-def oracle(data, target):
+def oracle(data, target, keywords=False):
     if len(data) > 4096:
         return 3, b"", b""
     pos = 0
@@ -70,13 +70,42 @@ def oracle(data, target):
     try:
         for t, w in ((b"flow", True), (b"main", True), (b"(", False),
                      (b")", False), (b"->", False), (b"u64", True),
-                     (b"pure", True), (b"{", False), (b"yield", True)):
+                     (b"pure", True), (b"{", False)):
             expect(t, w)
+        skip()
+        start = pos
+        while pos < len(data) and data[pos] in b"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_":
+            pos += 1
+        kw = data[start:pos]
+        if kw not in ((b"yield", b"next", b"rtrn", b"cnt", b"count", b"cnt", b"bark") if keywords else (b"yield",)):
+            raise ValueError
+
+        def bark(value):
+            skip()
+            if pos < len(data) and data[pos] == 59:
+                expect(b";")
+                return value
+            value = decimal()
+            expect(b";")
+            return value
+
+        if kw == b"bark":
+            val = bark(0)
+            expect(b"}")
+            skip()
+            if pos != len(data):
+                raise ValueError
+            return 0, elf(target, val), b""
+
         val = decimal()
         while True:
             skip()
             if pos == len(data):
                 raise ValueError
+            if keywords and data.startswith(b"bark", pos):
+                expect(b"bark", True)
+                val = bark(val)
+                break
             op = data[pos]
             pos += 1
             if op == 59:
@@ -111,11 +140,11 @@ def main(args):
             p = sp.run([str(exe), target], input=data, capture_output=True, timeout=5)
             return p.returncode, p.stdout, p.stderr
 
-        def check(data, code=None, value=None, target="x"):
+        def check(data, code=None, value=None, target="x", compare=True):
             nonlocal count
             actual = run(binary, data, target)
-            assert actual == oracle(data, target), (data[:80], target, actual)
-            if args.baseline:
+            assert actual == oracle(data, target, args.keywords), (data[:80], target, actual)
+            if args.baseline and compare:
                 assert actual == run(args.baseline.resolve(), data, target), (data[:80], target, actual)
             if code is not None:
                 assert actual == (code, elf(target, value) if code == 0 else b"", b""), (data[:80], target, actual)
@@ -149,6 +178,23 @@ def main(args):
                 for s in (ch+valid, HEADER+ch+b"42; }", HEADER+b"42"+ch+b"; }",
                           valid+ch, b"//"+ch+b"\n"+valid):
                     check(s, target=target)
+        if args.keywords:
+            for target in ("x", "a"):
+                for kw in (b"yield", b"next", b"rtrn", b"cnt", b"count", b"cnt"):
+                    for i in range(50):
+                        a, b = rng.randrange(1 << 64), rng.randrange(1 << 64)
+                        check(b"flow main() -> u64 pure { " + kw + b" " + str(a).encode() +
+                              b" + " + str(b).encode() + b"; }", 0, (a+b)&MASK, target, False)
+                    for suffix in (b"x", b"0", b"_", b"Z"):
+                        check(b"flow main() -> u64 pure { " + kw + suffix + b" 7; }", 2, target=target, compare=False)
+                for body, result in ((b"bark;", 0), (b"bark 42 ;",42), (b"yield 5+1 bark;",6),
+                                     (b"yield 5+1 bark 42;",42), (b"cnt 1-2 bark;",MASK),
+                                     (b"bark 18446744073709551615;",MASK)):
+                    check(b"flow main() -> u64 pure { "+body+b" }",0,result,target,False)
+                for body in (b"barking 2;", b"yield 5 bark +1;", b"yield 5 bark 2+3;",
+                             b"bark 18446744073709551616;", b"bark", b"bark 42", b"bark 1; yield 2;",
+                             b"yield 5 barked;", b"bark_ 1;"):
+                    check(b"flow main() -> u64 pure { "+body+b" }",2,target=target,compare=False)
         for argv in ([], [""], ["xx"], ["z"], ["x", "a"]):
             p = sp.run([str(binary), *argv], input=valid, capture_output=True)
             assert (p.returncode, p.stdout, p.stderr) == (2, b"", b"")
@@ -197,4 +243,5 @@ if __name__ == "__main__":
     ap.add_argument("--baseline", type=Path)
     ap.add_argument("--arm-output", type=Path)
     ap.add_argument("--inject", action="store_true")
+    ap.add_argument("--keywords", action="store_true")
     main(ap.parse_args())
