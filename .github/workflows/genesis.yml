@@ -137,6 +137,9 @@ jobs:
       - name: Fused keyword profile and early exit regression
         if: matrix.target == 'x86_64-linux'
         run: python tests/test_fused_seed.py --source frontend/seed/fused-keywords-x86_64-linux.S --hex frontend/seed/fused-keywords-x86_64-linux.hex --keywords
+      - name: PURR actual seed grammar fixtures
+        if: matrix.target == 'x86_64-linux'
+        run: python tests/test_purr_data.py
       - name: Upload generated cross-target programs
         if: matrix.target == 'x86_64-linux'
         uses: actions/upload-artifact@v4
